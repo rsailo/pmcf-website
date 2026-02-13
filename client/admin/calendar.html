@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMCF Admin Calendar</title>
+  <link rel="stylesheet" href="css/calendar.css" />
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo" />
+      <span>PMCF Admin</span>
+    </div>
+
+    <nav class="menu">
+      <a href="admin.html" class="back-link">← Dashboard</a>
+
+      <div class="sidebar-section">
+        <h4>Year Controls</h4>
+        <div class="input-group">
+          <input id="addYearInput" placeholder="e.g., 2026-2027" />
+          <button id="addYearBtn" class="btn primary" type="button">Add</button>
+        </div>
+
+        <label for="termSelect">Current Term</label>
+        <div class="input-group two-col">
+          <select id="termSelect"></select>
+          <button id="deleteTermBtn" class="btn danger" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Import / Export</h4>
+        <div class="input-group two-col">
+          <input id="importCsv" type="file" accept=".csv" />
+          <button id="exportCsvBtn" class="btn ghost" type="button">CSV</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Compare</h4>
+        <label for="compareSelectA">Term A</label>
+        <select id="compareSelectA"></select>
+        <label for="compareSelectB">Term B</label>
+        <select id="compareSelectB"></select>
+        <button id="compareBtn" class="btn ghost full" type="button">Compare</button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <section class="page-header">
+      <div>
+        <h2>PMCF Calendar</h2>
+        <p>Financial year planning, event tracking, and quick controls</p>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn primary pill">FY 2026-2027</button>
+      </div>
+    </section>
+
+    <section class="calendar-actions-panel">
+      <button id="printCalendarBtn" type="button" class="calendar-action-btn solid">Print Calendar</button>
+      <button id="importCalendarBtn" type="button" class="calendar-action-btn ghost">Import Calendar</button>
+      <button id="exportEventsBtn" type="button" class="calendar-action-btn solid">Export Events</button>
+    </section>
+
+    <section class="edit-view-panel">
+      <span class="edit-view-label">Edit View:</span>
+      <div class="edit-view-buttons">
+        <button type="button" class="view-month-btn" data-month-cols="12">Full Apr-Mar</button>
+        <button type="button" class="view-month-btn" data-month-cols="1">This Month</button>
+        <button type="button" class="view-month-btn" data-month-cols="2">Next 2 Months</button>
+        <button type="button" class="view-month-btn" data-month-cols="3">Next 3 Months</button>
+        <button type="button" class="view-month-btn" data-month-cols="4">Next 4 Months</button>
+        <button type="button" class="view-month-btn" data-month-cols="6">Next 6 Months</button>
+      </div>
+    </section>
+
+    <section class="panel year-calendar">
+      <div id="yearGrid" class="year-grid"></div>
+    </section>
+
+    <section class="panel events-panel">
+      <h3>Event Sheet</h3>
+      <div class="events-toolbar">
+        <input id="eventSearchInput" type="search" placeholder="Search event, month or date..." />
+      </div>
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Date</th>
+            <th>Event</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="eventTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="eventModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Add Event</h3>
+    <p id="selectedDate">Select a date</p>
+    <input id="eventTitle" placeholder="Enter event name" />
+    <div class="modal-actions">
+      <button id="deleteEventBtn" class="btn danger" onclick="deleteEvent()">Delete</button>
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveEvent()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth-check.js"></script>
+<script src="js/calendar.js"></script>
+</body>
+</html>

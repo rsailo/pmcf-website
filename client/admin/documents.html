@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Documents</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/documents.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+
+    <nav class="menu">
+      <a href="admin.html">Dashboard</a>
+      <a href="documents.html" class="active">Documents</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="welcome">
+        <h2 id="welcomeName">Documents</h2>
+        <span class="subtext" id="welcomeDesignation" style="display:none;"></span>
+        <span class="subtext">Store folders and upload PDF or other files.</span>
+        <span class="subtext" id="readOnlyHint" style="display:none;color:#b45309;">
+          Read-only mode: upload and folder actions are disabled.
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <div class="admin-user-chip" id="adminUserChip">
+          <div class="admin-user-avatar" id="adminUserAvatar">A</div>
+          <div class="admin-user-meta">
+            <strong id="adminUserName">Admin PMCF</strong>
+            <span id="adminUserDesignation">Dashboard Access</span>
+          </div>
+        </div>
+        <button class="logout">Logout</button>
+      </div>
+    </header>
+
+    <section class="panel drive-panel">
+      <div class="drive-header">
+        <div class="drive-header-left">
+          <h3>My Drive</h3>
+          <p>Folders and files for PMCF admin work</p>
+        </div>
+        <div class="drive-header-stats">
+          <span id="statsFolders">0 folders</span>
+          <span id="statsFiles">0 files</span>
+        </div>
+      </div>
+
+      <div class="drive-toolbar">
+        <div class="drive-toolbar-left">
+          <div class="folder-create" data-write-only="true">
+            <input id="newFolderInput" type="text" placeholder="New folder name">
+            <button id="createFolderBtn" type="button">+ New</button>
+          </div>
+          <div class="file-upload" data-write-only="true">
+            <label for="fileUploadInput">Upload</label>
+            <input id="fileUploadInput" type="file" multiple>
+          </div>
+        </div>
+
+        <div class="drive-toolbar-right">
+          <input id="driveSearchInput" class="search-input" type="search" placeholder="Search in this folder">
+          <select id="driveSortSelect" class="sort-select">
+            <option value="name-asc">Name A-Z</option>
+            <option value="name-desc">Name Z-A</option>
+            <option value="date-desc">Newest</option>
+            <option value="date-asc">Oldest</option>
+            <option value="size-desc">Largest</option>
+            <option value="size-asc">Smallest</option>
+          </select>
+          <div class="view-toggle">
+            <button id="gridViewBtn" class="active" type="button">Grid</button>
+            <button id="listViewBtn" type="button">List</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drive-path-row">
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <button id="upFolderBtn" class="up-btn" type="button">Up</button>
+      </div>
+
+      <div id="selectionBar" class="selection-bar" style="display:none;">
+        <span id="selectionCount">0 selected</span>
+        <button id="clearSelectionBtn" type="button">Clear</button>
+        <button id="deleteSelectedBtn" class="danger" type="button" data-write-only="true">Delete selected</button>
+      </div>
+
+      <div id="driveGrid" class="drive-grid"></div>
+      <p id="driveEmptyState" class="empty-state" style="display:none;">This folder is empty.</p>
+    </section>
+  </main>
+</div>
+
+<script src="js/auth-check.js"></script>
+<script src="js/documents.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PMCF Inventory</title>
+
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/inventory.css">
+
+</head>
+<body>
+
+<div class="admin-layout">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+
+<div class="brand">
+<img src="../assets/logo.png">
+<span>Admin PMCF</span>
+</div>
+
+<nav class="menu">
+
+<div class="menu-section active">Inventory</div>
+
+<a href="admin.html">← Back to Dashboard</a>
+<a href="#">Add Item</a>
+<a href="#">Edit Items</a>
+
+<button class="btn btn-primary" id="exportBtn">Export CSV</button>
+
+<input type="file" id="csvInput" hidden accept=".csv">
+<button class="btn btn-success" onclick="csvInput.click()">
+Import CSV
+</button>
+
+</nav>
+
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+<!-- HERO -->
+<section class="hero">
+
+<div>
+<h2>📦 Inventory Manager</h2>
+<p>Manage and track all PMCF equipment inventory</p>
+</div>
+
+<div class="hero-right">
+<div>
+<span>Total Records</span>
+<h3 id="heroTotal">0</h3>
+</div>
+
+<div>
+<span>System Status</span>
+<h3 class="ok">Healthy</h3>
+</div>
+</div>
+
+</section>
+
+<!-- FILTERS -->
+<section class="filters">
+
+<input id="searchInput" placeholder="Search item...">
+
+<select id="statusFilter">
+<option value="">All Status</option>
+<option value="F">Functional</option>
+<option value="NF">Non Functional</option>
+<option value="S">Sold</option>
+<option value="D">Discarded</option>
+<option value="NR">No Record</option>
+</select>
+
+<select id="categoryFilter">
+<option value="">All Category</option>
+<option>Sound System</option>
+<option>Musical Instrument</option>
+<option>Accessories</option>
+<option>Other</option>
+</select>
+
+<select id="sortSelect">
+<option value="">Sort By</option>
+<option value="nameAsc">Item A-Z</option>
+<option value="nameDesc">Item Z-A</option>
+<option value="qtyHigh">Qty High → Low</option>
+<option value="qtyLow">Qty Low → High</option>
+</select>
+
+</section>
+
+<!-- STATS -->
+<section class="stats">
+
+<div class="stat-card blue">
+<span>Total</span>
+<h3 id="totalCount">0</h3>
+</div>
+
+<div class="stat-card green">
+<span>Functional</span>
+<h3 id="fCount">0</h3>
+</div>
+
+<div class="stat-card orange">
+<span>Non Functional</span>
+<h3 id="nfCount">0</h3>
+</div>
+
+<div class="stat-card grey">
+<span>Sold</span>
+<h3 id="sCount">0</h3>
+</div>
+
+</section>
+
+<!-- TABLE -->
+<section class="panel table-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th>Item</th>
+<th>Brand</th>
+<th>Qty</th>
+<th>Category</th>
+<th>Location</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</section>
+
+</main>
+</div>
+
+<script src="js/inventory.js"></script>
+</body>
+</html>

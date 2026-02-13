@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Activities | PMCF</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/logo.png" alt="PMCF Logo">
+      <span>Pune Mizo Christian Fellowship</span>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="memberlist.html">Member List</a>
+      <a href="#">Our History</a>
+      <a href="#">Hruaitute</a>
+      <a class="active" href="activities.html">Activities</a>
+      <a href="calendar.html">Calender</a>
+    </nav>
+
+    <div id="authArea"></div>
+  </header>
+
+  <section class="activity">
+    <div class="section-head">
+      <div>
+        <h2>All Activities</h2>
+        <p id="activityCountText">Loading...</p>
+      </div>
+      <div class="activity-filter-wrap">
+        <label for="activityYearFilter">Year</label>
+        <select id="activityYearFilter">
+          <option value="all">All Years</option>
+        </select>
+      </div>
+    </div>
+    <div id="activityGrid" class="activity-grid"></div>
+  </section>
+
+  <script src="js/nav-toggle.js"></script>
+  <script src="js/index.js"></script>
+  <script src="js/activities.js"></script>
+</body>
+</html>

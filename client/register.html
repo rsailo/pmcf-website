@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register | PMCF</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/register.css" />
+</head>
+<body>
+
+<!-- BACK HOME -->
+<a href="index.html" class="back-home">← Back to Home</a>
+
+<div class="register-wrapper">
+  <div class="register-card">
+
+    <div class="avatar">
+      <img src="/assets/logo.png" alt="PMCF Logo" />
+    </div>
+
+    <h2>Create Account</h2>
+    <p class="subtitle">Join Pune Mizo Christian Fellowship</p>
+
+    <form id="registerForm">
+
+      <div class="input-group">
+        <input type="text" id="name" required />
+        <label>Full Name</label>
+      </div>
+
+      <div class="input-group">
+        <input type="tel" id="phone" required />
+        <label>Phone Number</label>
+      </div>
+
+      <div class="input-group">
+        <input type="date" id="dob" required />
+        <label>Date of Birth</label>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="parentName" required />
+        <label>Parent's Name</label>
+      </div>
+
+      <div class="input-group">
+        <input type="tel" id="parentContact" required />
+        <label>Parent's Contact Number</label>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="puneAddress" required />
+        <label>Pune Address</label>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="mizoramAddress" required />
+        <label>Permanent Address</label>
+      </div>
+
+      <div class="input-group select-group">
+        <select id="awmChhan" required>
+          <option value="" disabled selected>Select Awm chhan</option>
+          <option value="Zirlai">Zirlai</option>
+          <option value="Hnathawk">Hnathawk</option>
+        </select>
+        <label>Awm chhan</label>
+      </div>
+
+      <div class="input-group select-group">
+        <select id="tunaStatus" required>
+          <option value="" disabled selected>Select Tuna status</option>
+          <option value="Awm mek">Awm mek</option>
+          <option value="Awm tawh lo">Awm tawh lo</option>
+        </select>
+        <label>Tuna Status</label>
+      </div>
+
+      <div class="input-group">
+        <input type="email" id="email" required />
+        <label>Email Address</label>
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="password" required />
+        <label>Password</label>
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="confirmPassword" required />
+        <label>Confirm Password</label>
+      </div>
+
+      <button type="submit" class="register-btn">Create Account</button>
+
+    </form>
+
+    <p class="footer-text">
+      Already registered? <a href="login.html">Login</a>
+    </p>
+
+  </div>
+</div>
+
+<script src="js/nav-toggle.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>

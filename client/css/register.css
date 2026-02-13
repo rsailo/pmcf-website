@@ -1,0 +1,271 @@
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI", system-ui, sans-serif;
+}
+
+/* ================= BODY ================= */
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 20%, #e4ecff, transparent 40%),
+    radial-gradient(circle at 80% 80%, #dde6ff, transparent 40%),
+    linear-gradient(135deg,#e9f0ff,#f6f9ff);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ================= WRAPPER ================= */
+.register-wrapper{
+  width:100%;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+/* ================= CARD ================= */
+.register-card{
+  width:100%;
+  max-width:460px;
+
+  background:rgba(255,255,255,0.65);
+  backdrop-filter:blur(22px);
+
+  border-radius:28px;
+  padding:42px 36px;
+  text-align:center;
+
+  box-shadow:
+    0 40px 90px rgba(40,70,140,.25),
+    inset 0 1px 0 rgba(255,255,255,.6);
+
+  border:1px solid rgba(200,210,255,.7);
+}
+
+/* ================= AVATAR ================= */
+.avatar{
+  width:96px;
+  height:96px;
+  margin:0 auto 16px;
+  border-radius:50%;
+  overflow:hidden;
+  box-shadow:0 18px 45px rgba(80,120,255,.45);
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* ================= TEXT ================= */
+.register-card h2{
+  font-size:28px;
+  font-weight:900;
+  color:#16325c;
+}
+
+.subtitle{
+  font-size:14px;
+  color:#5f6f94;
+  margin-bottom:26px;
+}
+
+/* ================= INPUT GROUP ================= */
+.input-group{
+  position:relative;
+  margin-bottom:22px;
+}
+
+/* ================= INPUT ================= */
+.input-group input{
+  width:100%;
+  padding:15px;
+  border-radius:18px;
+  border:1px solid rgba(180,190,230,.85);
+
+  background:rgba(255,255,255,.95);
+  outline:none;
+  font-size:15px;
+  color:#16325c;
+
+  transition:.25s ease;
+}
+
+.input-group input:hover{
+  border-color:#9bb5ff;
+}
+
+.input-group input:focus{
+  border-color:#2b7fff;
+  box-shadow:
+    0 0 0 3px rgba(43,127,255,.18),
+    0 18px 40px rgba(40,90,200,.25);
+}
+
+/* ================= SELECT (DROPDOWN) ================= */
+.input-group select{
+  width:100%;
+  padding:15px 44px 15px 15px;
+  border-radius:18px;
+  border:1px solid rgba(180,190,230,.85);
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255,255,255,.96),
+      rgba(245,248,255,.96)
+    );
+
+  outline:none;
+  font-size:15px;
+  color:#16325c;
+  cursor:pointer;
+
+  appearance:none;
+  -webkit-appearance:none;
+  transition:.25s ease;
+}
+
+.input-group select:hover{
+  border-color:#9bb5ff;
+  box-shadow:0 10px 25px rgba(70,120,255,.15);
+}
+
+.input-group select:focus{
+  border-color:#2b7fff;
+  box-shadow:
+    0 0 0 3px rgba(43,127,255,.18),
+    0 18px 40px rgba(40,90,200,.25);
+}
+
+/* ================= DROPDOWN ARROW (SELECT ONLY) ================= */
+.select-group::after{
+  content:"▾";
+  position:absolute;
+  right:18px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:18px;
+  color:#6f8cff;
+  pointer-events:none;
+}
+
+/* ================= LABEL ================= */
+.input-group label{
+  position:absolute;
+  top:50%;
+  left:16px;
+  transform:translateY(-50%);
+  color:#7a89ad;
+  font-size:14px;
+  transition:.25s ease;
+  pointer-events:none;
+  background:transparent;
+}
+
+/* FLOATING LABEL */
+.input-group.has-value label,
+.input-group input:focus + label,
+.input-group select:focus + label{
+  top:-9px;
+  font-size:12px;
+  background:rgba(255,255,255,0.95);
+  padding:0 6px;
+  color:#2b7fff;
+  font-weight:600;
+}
+
+/* ================= OTHER REASON ANIMATION ================= */
+#otherReasonGroup{
+  animation:softSlide .3s ease;
+}
+
+@keyframes softSlide{
+  from{
+    opacity:0;
+    transform:translateY(-8px) scale(.97);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+/* ================= BUTTON ================= */
+.register-btn{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:22px;
+
+  font-weight:900;
+  font-size:16px;
+  color:white;
+
+  background:linear-gradient(135deg,#2b7fff,#0f55d6);
+  box-shadow:
+    0 22px 45px rgba(30,90,220,.35),
+    inset 0 1px 0 rgba(255,255,255,.35);
+
+  cursor:pointer;
+  transition:.25s ease;
+}
+
+.register-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 28px 55px rgba(30,90,220,.45);
+}
+
+.register-btn:active{
+  transform:translateY(1px);
+}
+
+/* ================= FOOTER ================= */
+.footer-text{
+  margin-top:22px;
+  font-size:13px;
+  color:#7a89ad;
+}
+
+.footer-text a{
+  color:#2b7fff;
+  text-decoration:none;
+  font-weight:700;
+}
+
+/* ================= BACK HOME ================= */
+.back-home{
+  position:fixed;
+  top:28px;
+  left:32px;
+
+  text-decoration:none;
+  font-weight:800;
+  font-size:14px;
+
+  color:#4a7dff;
+  background:white;
+
+  padding:11px 22px;
+  border-radius:30px;
+
+  box-shadow:0 12px 30px rgba(0,0,0,.12);
+  transition:.25s ease;
+}
+
+.back-home:hover{
+  transform:translateY(-1px);
+  box-shadow:0 18px 40px rgba(0,0,0,.18);
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:520px){
+  .register-card{
+    padding:34px 26px;
+  }
+}

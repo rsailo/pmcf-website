@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Profile | PMCF</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+<a href="index.html" class="back-home">← Back</a>
+
+<div class="register-wrapper">
+  <div class="register-card">
+
+    <h2>Edit Profile</h2>
+    <p class="subtitle">Update your information</p>
+
+  <form id="profileForm">
+
+  <div class="input-group">
+    <input type="text" id="name" required />
+    <label>Full Name</label>
+  </div>
+
+  <div class="input-group">
+    <input type="tel" id="phone" required />
+    <label>Phone Number</label>
+  </div>
+
+  <div class="input-group">
+    <input type="date" id="dateOfBirth" />
+    <label>Date of Birth</label>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="parentName" />
+    <label>Parent's Name</label>
+  </div>
+
+  <div class="input-group">
+    <input type="tel" id="parentContact" />
+    <label>Parent's Contact Number</label>
+  </div>
+
+  <div class="input-group">
+    <input type="email" id="email" disabled />
+    <label>Email</label>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="puneAddress" required />
+    <label>Pune Address</label>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="mizoramAddress" required />
+    <label>Mizoram Address</label>
+  </div>
+
+  <!-- AWM CHHAN -->
+  <div class="input-group select-group">
+    <select id="awmChhan" required>
+      <option value="" disabled></option>
+      <option value="Zirlai">Zirlai</option>
+      <option value="Hnathawk">Hnathawk</option>
+      <option value="Others">Others</option>
+    </select>
+    <label>Awm chhan</label>
+  </div>
+
+  <!-- OTHER REASON -->
+  <div class="input-group" id="otherReasonGroup" style="display:none;">
+    <input type="text" id="otherReason" />
+    <label>Specify reason</label>
+  </div>
+
+  <!-- TUNA STATUS -->
+  <div class="input-group select-group">
+    <select id="tunaStatus" required>
+      <option value="" disabled></option>
+      <option value="Awm mek">Awm mek</option>
+      <option value="Awm tawh lo">Awm tawh lo</option>
+    </select>
+    <label>Tuna Status</label>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="role" disabled />
+    <label>Role</label>
+  </div>
+
+  <div class="input-group select-group">
+    <select id="status" required>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <label>Account Status</label>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="joinedAt" disabled />
+    <label>Joined</label>
+  </div>
+
+  <button class="register-btn">Save Changes</button>
+</form>
+
+
+  </div>
+</div>
+
+<script src="js/nav-toggle.js"></script>
+<script src="js/edit-profile.js"></script>
+</body>
+</html>

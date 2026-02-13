@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Admin – Add Member</title>
+
+  <!-- BASE ADMIN LAYOUT -->
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/members.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+
+    <nav class="menu">
+      <a class="active" href="members.html">Back to Members</a>
+      <a class="active" href="add-member.html">Add Member</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="welcome">
+        <h2>🧾 Add Member</h2>
+        <span class="subtext">Fill in the member details to provision a new account.</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">Read-only mode</span>
+        <button class="logout">Logout</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Register Member</h3>
+          <p class="subtext">The password will be temporary—encourage the member to update it after first login.</p>
+        </div>
+        <span class="pill note">All fields required</span>
+      </div>
+
+      <div class="form-grid three-col">
+        <input id="nameInput" type="text" placeholder="Full Name">
+        <input id="emailInput" type="email" placeholder="Email">
+        <input id="phoneInput" type="tel" placeholder="Phone">
+
+        <input id="puneInput" type="text" placeholder="Pune Address">
+        <input id="mizoramInput" type="text" placeholder="Mizoram Address">
+        <select id="awmSelect">
+          <option value="">Awm Chhan (Reason)</option>
+          <option value="Zirlai">Zirlai</option>
+          <option value="Hnathawk">Hnathawk</option>
+          <option value="Others">Others</option>
+        </select>
+
+        <input id="awmOtherInput" class="hidden" type="text" placeholder="If Others, specify reason">
+        <select id="tunaSelect">
+          <option value="">Tuna Status</option>
+          <option value="Awm mek">Awm mek</option>
+          <option value="Awm tawh lo">Awm tawh lo</option>
+        </select>
+        <select id="statusInput">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+
+        <input id="passwordInput" type="password" placeholder="Temporary Password">
+      </div>
+
+      <button class="primary-btn" id="registerMemberBtn">Register Member</button>
+      <p class="subtext" id="registerFeedback" style="margin-top:12px;"></p>
+    </section>
+  </main>
+</div>
+
+<script src="js/add-member.js"></script>
+<script src="js/auth-check.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Calendar</title>
+  <link rel="stylesheet" href="admin/css/calendar.css">
+  <style>
+    .day {
+      cursor: default;
+    }
+    .sidebar-readonly {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="PMCF Logo">
+        <span>PMCF Calendar</span>
+      </div>
+
+      <nav class="menu">
+        <a href="index.html" class="back-link">← Back to Home</a>
+
+        <div class="sidebar-section">
+          <h4>View Controls</h4>
+          <label>Current Term</label>
+          <div class="input-group">
+            <select id="termSelect"></select>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h4>Mode</h4>
+          <p class="sidebar-readonly">Read-only calendar view. Events are managed in admin.</p>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="page-header">
+        <div>
+          <h2>📅 PMCF Financial Year</h2>
+          <p>April to March term calendar (read-only)</p>
+        </div>
+        <button class="btn primary pill" id="termBadge">FY</button>
+      </section>
+
+      <section class="panel year-calendar">
+        <div id="yearGrid" class="year-grid"></div>
+      </section>
+
+      <section class="panel events-panel">
+        <h3>Event Sheet</h3>
+        <div class="events-toolbar">
+          <input id="eventSearchInput" type="search" placeholder="Search event, month or date...">
+        </div>
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Date</th>
+              <th>Event</th>
+            </tr>
+          </thead>
+          <tbody id="eventTableBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/calendar-readonly.js"></script>
+  <script src="js/nav-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Data Entry</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/finance.css">
+</head>
+<body class="finance-page">
+<div class="app admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+    <nav class="menu">
+      <a href="admin.html">Dashboard</a>
+      <a class="active" href="finance.html">Finance Tracer</a>
+    </nav>
+    <div class="back-main">
+      <a class="back-link" href="../index.html">Back to public site</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="welcome">
+        <h2>💰 Finance Dashboard</h2>
+        <span class="subtext">Track income, expenditure, and balances per year.</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="logout" type="button">Logout</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Year Controls</h3>
+          <p class="subtext">Add or switch the financial year you want to manage.</p>
+          <p class="subtext" id="statusText">Choose year and enter month-wise finance data.</p>
+        </div>
+      </div>
+      <div class="year-controls">
+        <div>
+          <label for="yearInput">Add Year</label>
+          <div class="year-input-group">
+            <input type="number" id="yearInput" placeholder="e.g. 2026" min="2000" max="2100">
+            <button id="addYearBtn" type="button">Add</button>
+          </div>
+        </div>
+        <div>
+          <label for="yearSelect">Select Year</label>
+          <select id="yearSelect"></select>
+        </div>
+      </div>
+      <div class="year-selected">
+        <h4 id="yearTitle">Year: -</h4>
+      </div>
+      <p class="sidebar-note">
+        Account heads are shared for both Income and Expenditure in the selected year.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="summary-grid">
+        <article class="summary-card income-summary">
+          <p class="label">Income Total</p>
+          <h3 id="incomeTotal">0</h3>
+        </article>
+        <article class="summary-card expense-summary">
+          <p class="label">Expenditure Total</p>
+          <h3 id="expenseTotal">0</h3>
+        </article>
+        <article class="summary-card balance-summary">
+          <p class="label">Balance</p>
+          <h3 id="balanceTotal">0</h3>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Account Heads (Shared)</h3>
+          <p class="subtext">Add budget categories that appear in both income and expense lists.</p>
+        </div>
+      </div>
+      <div class="inline-form">
+        <input id="accountInput" type="text" placeholder="e.g. General">
+        <button id="addAccountBtn" type="button">Add Account Head</button>
+      </div>
+      <div id="accountList" class="table-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Monthly Entries</h3>
+          <p class="subtext">Record incomes and expenditures per month.</p>
+        </div>
+      </div>
+      <div class="entry-grid">
+        <article class="card">
+          <h3>Income (Month-wise)</h3>
+          <div class="stack-form">
+            <select id="incomeAccountSelect"></select>
+            <input id="incomeBudgetInput" type="text" placeholder="Budget head e.g. Inkhawm IP">
+            <select id="incomeMonthSelect"></select>
+            <input id="incomeAmountInput" type="number" placeholder="Amount" min="0" step="0.01">
+            <button id="addIncomeEntryBtn" type="button">Add Income Entry</button>
+          </div>
+          <div id="incomeList" class="table-wrap"></div>
+        </article>
+
+        <article class="card">
+          <h3>Expenditure (Month-wise)</h3>
+          <div class="stack-form">
+            <select id="expenseAccountSelect"></select>
+            <input id="expenseBudgetInput" type="text" placeholder="Budget head e.g. Thinpui">
+            <select id="expenseMonthSelect"></select>
+            <input id="expenseAmountInput" type="number" placeholder="Amount" min="0" step="0.01">
+            <button id="addExpenseEntryBtn" type="button">Add Expenditure Entry</button>
+          </div>
+          <div id="expenseList" class="table-wrap"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/finance.js"></script>
+<script src="js/auth-check.js"></script>
+</body>
+</html>

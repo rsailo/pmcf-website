@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Admin – Members</title>
+
+  <!-- BASE ADMIN LAYOUT -->
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/members.css">
+</head>
+
+<body class="members-page">
+
+<div class="admin-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+
+    <nav class="menu">
+      <a href="admin.html">Dashboard</a>
+      <a class="active" href="members.html">Members</a>
+      <a href="add-member.html">Add Member</a>
+    </nav>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="welcome">
+        <h2>🧑‍🤝‍🧑 Member Registry</h2>
+        <span class="subtext">Register, review, and maintain member records.</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">Read-only mode</span>
+        <button class="logout">Logout</button>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <p>Total Members</p>
+        <h3 id="totalMembers">0</h3>
+      </article>
+      <article class="kpi-card accent">
+        <p>Active Members</p>
+        <h3 id="activeMembers">0</h3>
+      </article>
+      <article class="kpi-card muted">
+        <p>Last Updated</p>
+        <h3 id="lastUpdated">--</h3>
+      </article>
+    </section>
+
+    <!-- REGISTER MEMBER -->
+
+    <!-- MEMBER TABLE -->
+    <section class="panel">
+      <div class="panel-head table-head">
+        <div>
+          <h3>Members</h3>
+          <p class="subtext" id="tableNote">Showing entries for the selected filters.</p>
+        </div>
+        <div class="table-actions">
+          <input id="memberSearch" type="search" placeholder="Search by name">
+          <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <select id="sortFilter">
+            <option value="">Sort by Name</option>
+            <option value="nameAsc">Name ↑</option>
+            <option value="nameDesc">Name ↓</option>
+          </select>
+          <div class="action-buttons">
+            <button class="primary-btn small-btn" id="importCsvBtn">Import Members</button>
+            <button class="primary-btn small-btn" id="downloadTemplateBtn">Download CSV Template</button>
+            <button class="primary-btn small-btn secondary" id="exportCsvBtn">Export CSV</button>
+            <input type="file" id="bulkImportInput" accept=".csv" class="hidden">
+          </div>
+        </div>
+      </div>
+      <p class="subtext import-feedback" id="importFeedback">Upload a CSV with columns (required headers): name,phone,puneAddress,mizoramAddress,reason,tunaStatus,password. Note: `tunaStatus` may be blank; missing `password` will default to `pmcf@123`. Email is optional (placeholders generated).</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>DOB</th>
+              <th>Parent Name</th>
+              <th>Parent Contact</th>
+              <th>Pune Address</th>
+              <th>Permanent Address</th>
+              <th>Awm Chhan</th>
+              <th>Tuna Status</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="membersBody"></tbody>
+        </table>
+      </div>
+      <div role="group" aria-label="Table pagination" class="pagination-controls">
+        <button id="prevPageBtn" class="btn secondary">◂ Previous</button>
+        <span id="paginationLabel">Page 1 of 1</span>
+        <button id="nextPageBtn" class="btn secondary">Next ▸</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal hidden" id="memberModal" aria-hidden="true">
+  <div class="modal-content">
+    <header class="modal-head">
+      <h3>Edit Member</h3>
+      <button class="modal-close" id="modalCloseBtn">×</button>
+    </header>
+    <div class="form-grid two-col">
+      <input id="editName" type="text" placeholder="Full Name">
+      <input id="editPhone" type="tel" placeholder="Phone">
+      <input id="editDob" type="date" placeholder="Date of Birth">
+      <input id="editParentName" type="text" placeholder="Parent's Name">
+      <input id="editParentContact" type="tel" placeholder="Parent's Contact">
+      <input id="editPune" type="text" placeholder="Pune Address">
+      <input id="editMizoram" type="text" placeholder="Mizoram Address">
+      <select id="editAwm">
+        <option value="Zirlai">Zirlai</option>
+        <option value="Hnathawk">Hnathawk</option>
+        <option value="Others">Others</option>
+      </select>
+      <input id="editAwmOther" class="hidden" type="text" placeholder="If Others, specify reason">
+      <select id="editTuna">
+        <option value="Awm mek">Awm mek</option>
+        <option value="Awm tawh lo">Awm tawh lo</option>
+      </select>
+      <select id="editStatus">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="modalCancelBtn">Cancel</button>
+      <button class="primary-btn" id="saveEditBtn">Save Changes</button>
+    </div>
+    <p class="modal-note">Email stays as the unique login and cannot be changed here.</p>
+  </div>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="js/members.js"></script>
+<script src="js/auth-check.js"></script>
+
+</body>
+</html>

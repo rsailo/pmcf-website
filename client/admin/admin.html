@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Admin Dashboard</title>
+
+  <!-- ADMIN CSS -->
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+
+    <nav class="menu">
+      <a class="active" href="admin.html">Dashboard</a>
+      <a href="../index.html">Back to Main Page</a>
+      <a href="roles.html" id="rolesMenu">Add Role</a>
+      <a href="add-activity.html" id="postMenu">Activities</a>
+      <a href="members.html">Members</a>
+      <a href="add-member.html">Add Member</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="finance.html">Finance Tracer</a>
+      <a href="documents.html">Documents</a>
+      <a href="hruaitute.html">Hruaitute</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="back-main">
+      <a href="/" class="back-link">← Back to Main Page</a>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD GRID -->
+    <section class="dashboard-grid">
+
+      <!-- LEFT : TWO CALENDARS -->
+      <div class="panel dashboard-calendar-panel">
+        <div class="calendar-card big">
+          <div class="header">
+            <div class="day-block">
+              <div class="day" id="calendarFocusWeekday">Tue Apr</div>
+              <div class="date" id="calendarFocusDay">25</div>
+              <div class="focus-event" id="calendarFocusEvent">No event</div>
+            </div>
+            <div class="calendar-head-controls">
+              <button id="calendarPrevBtn" type="button" aria-label="Previous month">‹</button>
+              <button id="calendarNextBtn" type="button" aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div class="month">
+            <div class="month-title" id="calendarTitle">Month</div>
+            <div class="week">
+              <span class="week-sunday">S</span>
+              <span>M</span>
+              <span>T</span>
+              <span>W</span>
+              <span>T</span>
+              <span>F</span>
+              <span class="week-saturday">S</span>
+            </div>
+            <div class="grid" id="calendarGrid"></div>
+          </div>
+        </div>
+        <div class="calendar-card small">
+          <div class="month-title" id="calendarTitleSmall">Next Month</div>
+          <div class="calendar-head-controls small">
+            <button id="calendarPrevBtnSmall" type="button" aria-label="Previous month">‹</button>
+            <button id="calendarNextBtnSmall" type="button" aria-label="Next month">›</button>
+          </div>
+          <div class="week small">
+            <span class="week-sunday">S</span>
+            <span>M</span>
+            <span>T</span>
+            <span>W</span>
+            <span>T</span>
+            <span>F</span>
+            <span class="week-saturday">S</span>
+          </div>
+          <div class="grid small" id="calendarGridSmall"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div>
+          <div class="topbar-actions dashboard-actions">
+            <span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">
+              Read-only mode
+            </span>
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+              <span class="icon" aria-hidden="true"></span>
+              Menu
+            </button>
+            <div class="admin-user-chip" id="adminUserChip">
+              <div class="admin-user-avatar" id="adminUserAvatar">A</div>
+              <div class="admin-user-meta">
+                <strong id="adminUserName">Welcome, Admin PMCF</strong>
+                <span id="adminUserDesignation">Dashboard Access</span>
+              </div>
+            </div>
+            <button class="logout">Logout</button>
+          </div>
+
+        <!-- STATS -->
+        <section class="stats">
+          <div class="stat-card" data-count="12">
+            <h3>Activities</h3>
+            <p>0</p>
+          </div>
+
+          <div class="stat-card" data-count="248">
+            <h3>Members</h3>
+            <p>0</p>
+          </div>
+
+          <div class="stat-card" data-count="34">
+            <h3>Posts</h3>
+            <p>0</p>
+          </div>
+        </section>
+
+        <!-- TABLE -->
+        <section class="panel">
+          <h3>Upcoming Activities (Current + Next Month)</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivitiesBody">
+              <!-- Dynamic rows will be inserted here -->
+            </tbody>
+          </table>
+
+        </section>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- ADMIN JS -->
+<script src="js/sidebar-toggle.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/auth-check.js"></script>
+<script>
+  // --- Sync Upcoming Activities with Calendar Events ---
+  const statusClass = {
+    Published: "approved",
+    Draft: "pending"
+  };
+  const tbody = document.getElementById("recentActivitiesBody");
+  tbody.innerHTML = '';
+  const extractEventName = (value) => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') return value.eventName || value.title || '';
+    return String(value);
+  };
+  const escapeHtml = (value) =>
+    String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  // Read events from localStorage (same as calendar.html)
+  const eventsByTerm = JSON.parse(localStorage.getItem('pmcfEventsByTerm')) || {};
+  const currentTerm = localStorage.getItem('pmcfCurrentTerm') || Object.keys(eventsByTerm)[0];
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+  const nextMonth = (thisMonth + 1) % 12;
+  const nextMonthYear = nextMonth === 0 ? thisYear + 1 : thisYear;
+  // Gather events for this and next month
+  const events = [];
+  if (eventsByTerm && eventsByTerm[currentTerm]) {
+    Object.entries(eventsByTerm[currentTerm]).forEach(([date, value]) => {
+      const title = extractEventName(value);
+      const d = new Date(date);
+      if (
+        (d.getFullYear() === thisYear && d.getMonth() === thisMonth) ||
+        (d.getFullYear() === nextMonthYear && d.getMonth() === nextMonth)
+      ) {
+        events.push({ title, date, status: 'Published' });
+      }
+    });
+  }
+  // Sort by date ascending
+  events.sort((a, b) => new Date(a.date) - new Date(b.date));
+  // Render
+  if (events.length === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="3" style="color:#64748b;text-align:center;">No upcoming activities for this or next month.</td>`;
+    tbody.appendChild(tr);
+  } else {
+    events.forEach(act => {
+      const tr = document.createElement("tr");
+      const safeTitle = escapeHtml(act.title);
+      tr.innerHTML = `
+        <td style="color:#2563eb;">${safeTitle}</td>
+        <td>${act.date}</td>
+        <td><span class="badge ${statusClass[act.status] || ''}">${act.status}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- Two Calendar Widgets ---
+  const calendarGrid = document.getElementById('calendarGrid');
+  const calendarTitle = document.getElementById('calendarTitle');
+  const calendarYearLabel = document.getElementById('calendarYearLabel');
+  const calendarGridSmall = document.getElementById('calendarGridSmall');
+  const calendarTitleSmall = document.getElementById('calendarTitleSmall');
+  const calendarPrevBtn = document.getElementById('calendarPrevBtn');
+  const calendarNextBtn = document.getElementById('calendarNextBtn');
+  const calendarPrevBtnSmall = document.getElementById('calendarPrevBtnSmall');
+  const calendarNextBtnSmall = document.getElementById('calendarNextBtnSmall');
+  const calendarFocusWeekday = document.getElementById('calendarFocusWeekday');
+  const calendarFocusDay = document.getElementById('calendarFocusDay');
+  const calendarFocusEvent = document.getElementById('calendarFocusEvent');
+  let dashboardMonthOffset = 0;
+
+  // --- Dashboard Calendar: Show event dots and names from localStorage ---
+  function renderCalendarWidget(grid, titleEl, monthOffset = 0, small = false) {
+    // Read events from localStorage (same as above)
+    const eventsByTerm = JSON.parse(localStorage.getItem('pmcfEventsByTerm')) || {};
+    const currentTerm = localStorage.getItem('pmcfCurrentTerm') || Object.keys(eventsByTerm)[0];
+    const eventsMap = (eventsByTerm && eventsByTerm[currentTerm]) ? eventsByTerm[currentTerm] : {};
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth() + monthOffset;
+    const showDate = new Date(year, month, 1);
+    const showYear = showDate.getFullYear();
+    const showMonth = showDate.getMonth();
+    const monthName = showDate.toLocaleString('default', { month: 'long' });
+    if (titleEl) titleEl.textContent = small ? `${monthName}, ${showYear}` : monthName;
+    if (!small && calendarYearLabel) calendarYearLabel.textContent = showYear;
+
+    // First day of week (0=Sun)
+    const firstDay = new Date(showYear, showMonth, 1).getDay();
+    // Days in month
+    const daysInMonth = new Date(showYear, showMonth + 1, 0).getDate();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<span class="cell empty"></span>';
+
+    const todayIso = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${showYear}-${String(showMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const eventName = extractEventName(eventsMap[dateStr]);
+      const isToday = dateStr === todayIso;
+      const isSunday = new Date(showYear, showMonth, d).getDay() === 0;
+      const classes = ['cell', 'day'];
+      if (eventName) classes.push('has-event');
+      if (isToday) classes.push('today');
+      if (isSunday) classes.push('sunday');
+      html += `
+        <span class="${classes.join(' ')}" data-date="${dateStr}">
+          <span class="day-num">${d}</span>
+          ${eventName ? '<span class="event-dot"></span>' : ''}
+        </span>
+      `;
+    }
+    grid.innerHTML = html;
+    if (!small) {
+      const defaultDate = todayIso;
+      grid.querySelectorAll('.day').forEach((cell) => {
+        cell.classList.remove('selected');
+        if (cell.dataset.date === defaultDate) {
+          cell.classList.add('selected');
+        }
+        cell.addEventListener('click', () => {
+          grid.querySelectorAll('.day').forEach((el) => el.classList.remove('selected'));
+          cell.classList.add('selected');
+          updateHeader(cell.dataset.date, eventsMap[cell.dataset.date]);
+        });
+      });
+      updateHeader(defaultDate, eventsMap[defaultDate]);
+    }
+  }
+
+  const updateHeader = (isoDate, eventName) => {
+    if (!isoDate) return;
+    const d = new Date(`${isoDate}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return;
+    if (calendarFocusWeekday) {
+      const weekdayText = d.toLocaleDateString('default',{ weekday: 'short' }).toUpperCase();
+      const monthText = d.toLocaleDateString('default',{ month: 'short' }).toUpperCase();
+      calendarFocusWeekday.textContent = `${weekdayText} ${monthText}`;
+    }
+    if (calendarFocusDay) calendarFocusDay.textContent = d.getDate();
+    if (calendarFocusEvent) {
+      calendarFocusEvent.textContent = eventName || 'No event';
+    }
+  };
+
+  function renderDashboardWidgets() {
+    renderCalendarWidget(calendarGrid, calendarTitle, dashboardMonthOffset, false);
+    renderCalendarWidget(calendarGridSmall, calendarTitleSmall, dashboardMonthOffset + 1, true);
+    const offsetDate = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffset, 1);
+    if (calendarTitle) calendarTitle.textContent = `${offsetDate.toLocaleString('default', { month: 'long' })}`;
+    if (calendarYearLabel) calendarYearLabel.textContent = offsetDate.getFullYear();
+    const nextDate = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffset + 1, 1);
+    if (calendarTitleSmall) calendarTitleSmall.textContent = `${nextDate.toLocaleString('default', { month: 'long' })}, ${nextDate.getFullYear()}`;
+  }
+
+  const changeMonth = (delta) => {
+    dashboardMonthOffset += delta;
+    renderDashboardWidgets();
+  };
+
+  if (calendarPrevBtn) {
+    calendarPrevBtn.addEventListener('click', () => changeMonth(-1));
+  }
+  if (calendarNextBtn) {
+    calendarNextBtn.addEventListener('click', () => changeMonth(1));
+  }
+  if (calendarPrevBtnSmall) {
+    calendarPrevBtnSmall.addEventListener('click', () => changeMonth(-1));
+  }
+  if (calendarNextBtnSmall) {
+    calendarNextBtnSmall.addEventListener('click', () => changeMonth(1));
+  }
+
+  renderDashboardWidgets();
+</script>
+
+</body>
+</html>

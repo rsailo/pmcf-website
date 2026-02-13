@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Member List | PMCF</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/memberlist.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/logo.png">
+    <span>Pune Mizo Christian Fellowship</span>
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a class="active">Member List</a>
+  </nav>
+</header>
+
+<section class="member-page">
+  <h1>PMCF Member List</h1>
+
+  <!-- CONTROLS -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="Search by name">
+
+    <select id="sortSelect">
+      <option value="">Sort by Name</option>
+      <option value="az">A – Z</option>
+      <option value="za">Z – A</option>
+    </select>
+
+    <select id="awmFilter">
+      <option value="">Awm chhan</option>
+      <option value="Zirlai">Zirlai</option>
+      <option value="Hnathawk">Hnathawk</option>
+      <option value="Others">Others</option>
+    </select>
+
+    <select id="statusFilter">
+      <option value="">Tuna Status</option>
+      <option value="Awm mek">Awm mek</option>
+      <option value="Awm tawh lo">Awm tawh lo</option>
+    </select>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table id="memberTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Pune Address</th>
+          <th>Permanent Address</th>
+          <th>Awm chhan</th>
+          <th>Tuna Status</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script src="js/nav-toggle.js"></script>
+<script src="js/memberlist.js"></script>
+</body>
+</html>

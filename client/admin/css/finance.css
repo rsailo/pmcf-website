@@ -1,0 +1,262 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #eef3f8;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9e1eb;
+  --sidebar-muted: #93a3bb;
+  --income: #0f766e;
+  --expense: #b91c1c;
+  --primary: #0d6efd;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main input,
+.main select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.year-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.year-controls label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.year-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.year-selected {
+  margin-top: 12px;
+}
+
+.year-selected h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#addYearBtn {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.sidebar-note {
+  margin-top: 16px;
+  color: var(--sidebar-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.main {
+  flex: 1;
+  padding: 26px;
+}
+
+.main-header {
+  margin-bottom: 18px;
+}
+
+.main-header h1 {
+  margin: 0;
+}
+
+.main-header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.summary-card .label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.summary-card h3 {
+  margin: 8px 0 0;
+  font-size: 24px;
+}
+
+.income-summary h3 {
+  color: var(--income);
+}
+
+.expense-summary h3 {
+  color: var(--expense);
+}
+
+.balance-summary h3 {
+  color: var(--primary);
+}
+
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.full-card {
+  margin-bottom: 14px;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+.stack-form {
+  display: grid;
+  gap: 8px;
+}
+
+#addAccountBtn {
+  background: #2563eb;
+  color: #fff;
+}
+
+#addIncomeEntryBtn {
+  background: #14b8a6;
+  color: #052e2b;
+}
+
+#addExpenseEntryBtn {
+  background: #ef4444;
+  color: #fff;
+}
+
+.table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+
+.data-table th,
+.data-table td {
+  border: 1px solid #e8eef6;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.data-table th {
+  background: #f4f8ff;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.amount-cell {
+  font-weight: 700;
+}
+
+.action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.edit-btn {
+  background: #f59e0b;
+  color: #1f2937;
+}
+
+.delete-btn {
+  background: #dc2626;
+  color: #fff;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+@media (max-width: 980px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .summary-grid,
+  .entry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form {
+    flex-direction: column;
+  }
+
+  .data-table {
+    min-width: 520px;
+  }
+}

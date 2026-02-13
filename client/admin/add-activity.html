@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Activity | PMCF Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/add-activity.css" />
+</head>
+
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="../assets/logo.png" alt="logo">
+      <strong>Admin PMCF</strong>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="admin.html">Dashboard</a>
+      <a class="active" href="add-activity.html">Add Activity</a>
+    </nav>
+
+    <div class="sidebar-filter">
+      <div class="super-admin-only">
+        <label>ENTER YEAR / TERM</label>
+        <div class="year-input-group">
+          <input type="text" id="sidebarYearFilter" value="2025-2026">
+          <button class="btn" id="addYearBtn">Add</button>
+        </div>
+      </div>
+
+      <label>Select Year</label>
+      <div class="dropdown-group">
+        <select id="yearDropdown">
+          <option value="">-- Choose --</option>
+        </select>
+        <button class="btn secondary super-admin-only" id="defaultYearBtn">Default</button>
+        <button class="btn year-delete-btn super-admin-only" id="deleteYearBtn">Delete</button>
+      </div>
+
+      <div class="info blue" id="selectedYearDisplay" style="display:none">Year: <strong id="selectedYearText"></strong></div>
+      <div class="info yellow" id="defaultYearInfo" style="display:none">📌 Default: <strong id="defaultYearTextInfo"></strong></div>
+      <div class="info" id="yearNotice">Select or add a year to begin.</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="container">
+
+      <section class="activity-form-section" id="activityFormSection" style="display:none;">
+        <h1>Add Activity / Blog</h1>
+        <p class="note">Upload image, title, story and date.</p>
+
+        <div class="form-grid">
+
+          <!-- LEFT -->
+          <div>
+            <div class="preview-box" id="imgPreview">
+              <div class="img-placeholder">Image Preview</div>
+              <input type="file" id="imageInput">
+            </div>
+
+            <div class="author">
+              <img src="../assets/logo.png">
+              <div>
+                <strong>Admin PMCF</strong>
+                <span>Administrator</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT -->
+          <form id="activityForm" data-permission="Activities">
+            <label>Heading</label>
+            <input type="text" id="headingInput">
+
+            <label>Story</label>
+            <textarea id="storyInput"></textarea>
+
+            <label>Date</label>
+            <input type="date" id="dateInput">
+
+            <input type="hidden" id="year">
+
+            <div class="actions">
+              <button class="btn primary" type="submit">Save Activity</button>
+              <button class="btn secondary" type="button" id="resetBtn">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MANAGE ACTIVITIES -->
+      <section id="adminSection" data-permission="Activities">
+        <div class="manage-header">
+          <div>
+            <h2>Manage Activities</h2>
+            <p class="manage-sub">Recent top 5 posts</p>
+          </div>
+          <button id="showAllBtn" class="btn secondary show-all-btn" title="Show all activities for the selected year">Show All</button>
+        </div>
+        <div id="activityList"></div>
+        <div id="allPostsSection" class="all-posts-section" style="display:none">
+          <h3>Older Posts</h3>
+          <div id="allActivityList"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+<script src="js/auth-check.js"></script>
+<script src="js/add-activity.js"></script>
+</body>
+</html>

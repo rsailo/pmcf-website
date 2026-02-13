@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMCF Admin – Hruaitute</title>
+
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/roles.css">
+</head>
+
+<body>
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="PMCF Logo">
+      <span>Admin PMCF</span>
+    </div>
+
+    <nav class="menu">
+      <a href="admin.html">Dashboard</a>
+      <a class="active" href="hruaitute.html">Hruaitute</a>
+    </nav>
+
+    <div class="sidebar-filter">
+      <label>Select Year</label>
+      <div class="dropdown-group">
+        <select id="sharedYearSelect"></select>
+        <button class="btn" id="sharedSetDefaultBtn">Default</button>
+      </div>
+
+      <div class="info blue" id="sharedSelectedYearDisplay" style="display:none">
+        Year: <strong id="sharedSelectedYearText"></strong>
+      </div>
+      <div class="info yellow" id="sharedDefaultInfo" style="display:none">
+        📌 Default: <strong id="sharedDefaultText"></strong>
+      </div>
+      <div class="info" id="sharedYearNotice">Select a year to view archive.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="welcome">
+        <h2>Hruaitute</h2>
+        <span class="subtext">Manage hruaitute entries per selected year term.</span>
+      </div>
+      <button class="logout">Logout</button>
+    </header>
+
+    <section class="panel">
+      <h3>Hruaitute Archive</h3>
+      <span class="subtext" id="hruaituteTermLabel">Select a term to view archive.</span>
+      <div id="hruaituteGrid" class="hruaitute-grid"></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/year-term-shared.js"></script>
+<script src="js/hruaitute.js"></script>
+<script src="js/auth-check.js"></script>
+</body>
+</html>

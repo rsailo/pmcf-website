@@ -1,0 +1,64 @@
+.member-page{
+  padding:40px;
+}
+
+.member-page h1{
+  font-size:32px;
+  margin-bottom:25px;
+  font-weight:800;
+  color:#2c3a64;
+}
+
+.table-wrapper{
+  background:white;
+  border-radius:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.1);
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:1100px;
+}
+
+thead{
+  background:#4a7dff;
+  color:white;
+}
+
+th, td{
+  padding:14px 18px;
+  text-align:left;
+  font-size:14px;
+}
+
+tbody tr:nth-child(even){
+  background:#f4f7ff;
+}
+
+tbody tr:hover{
+  background:#eaf0ff;
+}
+.filter-bar{
+  display:flex;
+  gap:15px;
+  margin-bottom:25px;
+  flex-wrap:wrap;
+}
+
+.filter-bar input,
+.filter-bar select{
+  padding:12px 16px;
+  border-radius:14px;
+  border:1px solid #cfd8ff;
+  font-weight:600;
+  background:white;
+  min-width:180px;
+}
+
+.filter-bar input:focus,
+.filter-bar select:focus{
+  outline:none;
+  border-color:#4a7dff;
+}
