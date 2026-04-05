@@ -4,29 +4,31 @@
   <meta charset="UTF-8" />
   <title>Add Activity | PMCF Admin</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/roles.css" />
   <link rel="stylesheet" href="css/add-activity.css" />
 </head>
 
-<body>
-<div class="admin-layout">
+<body class="activity-page roles-page">
+<div class="admin-layout roles-layout activity-layout">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-brand">
+    <div class="brand">
       <img src="../assets/logo.png" alt="logo">
-      <strong>Admin PMCF</strong>
+      <span>Admin PMCF</span>
     </div>
 
-    <nav class="sidebar-nav">
+    <nav class="menu">
       <a href="admin.html">Dashboard</a>
       <a class="active" href="add-activity.html">Add Activity</a>
     </nav>
 
     <div class="sidebar-filter">
       <div class="super-admin-only">
-        <label>ENTER YEAR / TERM</label>
+        <label>Add Year/Term</label>
         <div class="year-input-group">
-          <input type="text" id="sidebarYearFilter" value="2025-2026">
+          <input type="text" id="sidebarYearFilter" placeholder="Enter Year/Term">
           <button class="btn" id="addYearBtn">Add</button>
         </div>
       </div>
@@ -36,7 +38,7 @@
         <select id="yearDropdown">
           <option value="">-- Choose --</option>
         </select>
-        <button class="btn secondary super-admin-only" id="defaultYearBtn">Default</button>
+        <button class="btn super-admin-only" id="defaultYearBtn">Default</button>
         <button class="btn year-delete-btn super-admin-only" id="deleteYearBtn">Delete</button>
       </div>
 
@@ -48,19 +50,45 @@
 
   <!-- MAIN -->
   <main class="main">
-    <div class="container">
+    <div class="topbar-actions dashboard-actions roles-topbar">
+      <div class="topbar-left-actions">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <span class="icon" aria-hidden="true"></span>
+          Menu
+        </button>
+      </div>
+      <div class="topbar-right-actions">
+        <button class="logout">Logout</button>
+      </div>
+    </div>
 
-      <section class="activity-form-section" id="activityFormSection" style="display:none;">
-        <h1>Add Activity / Blog</h1>
-        <p class="note">Upload image, title, story and date.</p>
+    <header class="topbar roles-header">
+      <div class="welcome">
+        <h2>Add Activity</h2>
+        <span class="subtext">Create and manage activity posts by year or term from the same dashboard layout used in Roles.</span>
+      </div>
+    </header>
+
+    <div class="container activity-content">
+
+      <section class="panel roles-panel activity-form-section" id="activityFormSection" style="display:none;">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Content</p>
+            <h3>Add Activity / Blog</h3>
+          </div>
+        </div>
+        <p class="note">Upload up to 4 photos, choose a cover photo, then add title, story and date.</p>
 
         <div class="form-grid">
 
           <!-- LEFT -->
           <div>
             <div class="preview-box" id="imgPreview">
-              <div class="img-placeholder">Image Preview</div>
-              <input type="file" id="imageInput">
+              <div class="img-placeholder" id="imgPlaceholder">Photo Preview</div>
+              <div class="preview-grid" id="previewGrid"></div>
+              <input type="file" id="imageInput" accept="image/*" multiple>
+              <p class="cover-note">You can upload up to 4 photos. Select one preview below as the cover photo.</p>
             </div>
 
             <div class="author">
@@ -94,10 +122,11 @@
       </section>
 
       <!-- MANAGE ACTIVITIES -->
-      <section id="adminSection" data-permission="Activities">
-        <div class="manage-header">
+      <section class="panel roles-panel" id="adminSection" data-permission="Activities">
+        <div class="manage-header panel-heading">
           <div>
-            <h2>Manage Activities</h2>
+            <p class="panel-kicker">Library</p>
+            <h3>Manage Activities</h3>
             <p class="manage-sub">Recent top 5 posts</p>
           </div>
           <button id="showAllBtn" class="btn secondary show-all-btn" title="Show all activities for the selected year">Show All</button>
@@ -112,6 +141,7 @@
     </div>
   </main>
 </div>
+<script src="js/sidebar-toggle.js"></script>
 <script src="js/auth-check.js"></script>
 <script src="js/add-activity.js"></script>
 </body>

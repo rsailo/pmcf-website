@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: require('path').resolve(__dirname, '../.env') });
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
@@ -8,21 +8,19 @@ const User = require("../models/User");
 
   const password = await bcrypt.hash("Admin@123", 10);
 
-  await User.insertMany([
-    {
-      name: "Super Admin 1",
-      email: "super1@pmcf.org",
+  const existing = await User.findOne({
+    $or: [{ phone: "7000000000" }, { email: "admin@pmcf.org" }],
+  });
+  if (!existing) {
+    await User.create({
+      name: "Admin",
+      phone: "7000000000",
       password,
-      role: "super_admin"
-    },
-    {
-      name: "Super Admin 2",
-      email: "super2@pmcf.org",
-      password,
-      role: "super_admin"
-    }
-  ]);
-
-  console.log("Super admins created");
+      role: "SuperAdmin"
+    });
+    console.log("Super admin created");
+  } else {
+    console.log("Super admin already exists");
+  }
   process.exit();
 })();

@@ -1,6 +1,11 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.getElementById('activityGrid');
+  const yearBadge = document.getElementById('defaultYearBadge');
   if (!grid) return;
+
+  function encodeAttr(value) {
+    return encodeURIComponent(String(value || ''));
+  }
 
   try {
     let activities = [];
@@ -24,8 +29,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const defaultYear = localStorage.getItem('defaultYear');
     let filtered = activities;
     if (defaultYear) {
-      const yearFiltered = activities.filter(a => a.year && a.year.toString() === defaultYear);
-      filtered = yearFiltered.length ? yearFiltered : activities;
+      filtered = activities.filter(a => {
+        if (!a.year) return false;
+        // Strict string comparison, trim whitespace
+        return String(a.year).trim() === String(defaultYear).trim();
+      });
+      if (yearBadge) {
+        yearBadge.innerHTML = `<span style=\"background:#eef2ff;color:#0b69ff;padding:4px 12px;border-radius:16px;font-weight:600;\">Year: ${defaultYear}-${Number(defaultYear)+1}</span>`;
+      }
+    } else if (yearBadge) {
+      yearBadge.innerHTML = '';
     }
 
     if (!filtered || filtered.length === 0) {
@@ -56,7 +69,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const latest = filtered.slice(0, 5);
 
     grid.innerHTML = latest.map((a, index) => {
-      const img = a.image && a.image.url ? `<img src="${a.image.url}" alt="${a.title}" />` : '';
+      const imageUrl = a.image && a.image.url ? a.image.url : '/assets/logo.png';
+      const img = `<img src="${imageUrl}" alt="${a.title}" />`;
       const excerpt = a.story ? (a.story.length > 150 ? a.story.slice(0, 150) + '...' : a.story) : '';
       const createdDate = formatDate(a.date || a.createdAt);
       const badge = index === 0 ? '<span class="activity-badge">Latest</span>' : '';
@@ -80,7 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <span class="activity-date">${createdDate}</span>
             </div>
             <p>${excerpt}</p>
-            <a href="#" class="read-more" data-id="${activityId}" data-title="${a.title}" data-story="${(a.story || '').replace(/"/g, '&quot;')}">Read More →</a>
+            <a href="#" class="read-more" data-id="${activityId}" data-title="${encodeAttr(a.title || '')}" data-story="${encodeAttr(a.story || '')}" data-image="${encodeAttr(imageUrl)}" data-date="${encodeAttr(createdDate)}">Read More →</a>
           </div>
         </article>
       `;
@@ -102,9 +116,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('.read-more').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const title = btn.dataset.title;
-        const story = btn.dataset.story;
-        showActivityModal(title, story);
+        const title = decodeURIComponent(btn.dataset.title || '');
+        const story = decodeURIComponent(btn.dataset.story || '');
+        const image = decodeURIComponent(btn.dataset.image || '');
+        const date = decodeURIComponent(btn.dataset.date || '');
+        showActivityModal(title, story, image, date);
       });
     });
 
@@ -115,7 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Modal functions
-function showActivityModal(title, story) {
+function showActivityModal(title, story, imageUrl = '', dateText = '') {
   let modal = document.getElementById('activityModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -128,9 +144,18 @@ function showActivityModal(title, story) {
     <div class="modal-content">
       <button class="modal-close" onclick="document.getElementById('activityModal').style.display='none'">&times;</button>
       <h2>${title}</h2>
-      <p>${story}</p>
+      <div class="activity-meta-row modal-activity-meta-row">
+        <img src="/assets/logo.png" alt="PMCF" class="date-logo">
+        <b class="activity-author">Admin</b>
+        <span class="activity-date">${dateText}</span>
+      </div>
+      <div class="activity-list-image inline-activity-image modal-inline-activity-image">
+        <img src="${imageUrl || '/assets/logo.png'}" alt="${title}">
+      </div>
+      <div class="modal-activity-story"></div>
     </div>
   `;
+  modal.querySelector('.modal-activity-story').textContent = story;
   modal.style.display = 'flex';
 
   modal.addEventListener('click', (e) => {

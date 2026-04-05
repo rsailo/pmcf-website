@@ -1,8 +1,18 @@
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
+  const identifier = document.getElementById("identifier").value.trim();
   const password = document.getElementById("password").value;
+
+  const payload = {
+    password,
+  };
+
+  if (identifier.includes("@")) {
+    payload.email = identifier;
+  } else {
+    payload.phone = identifier;
+  }
 
   try {
     const res = await fetch("/api/auth/login", {
@@ -10,7 +20,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify(payload)
     });
 
     const data = await res.json();
@@ -26,7 +36,11 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     /* ================= STORE AUTH ================= */
     localStorage.setItem("token", data.token);
-    localStorage.setItem("memberEmail", data.email);
+    if (data.email) {
+      localStorage.setItem("memberEmail", data.email);
+    } else {
+      localStorage.removeItem("memberEmail");
+    }
 
     localStorage.setItem(
       "user",
@@ -44,13 +58,14 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     );
 
     /* ================= NORMALIZE ROLE ================= */
-    const role = (data.role || "").toLowerCase();
+    // keep the saved role normalized so downstream redirects behave predictably
+    const normalizedRole = (data.role || "").toLowerCase();
 
     /* ================= REDIRECT ================= */
-    if (role.includes("admin")) {
-      // SuperAdmin / admin / super_admin
-      window.location.href = "/admin/admin.html";
-    } else if (role === "user") {
+    const hasAdminPermission =
+      Array.isArray(data.permissions) && data.permissions.includes("Admin Dashboard");
+    if (normalizedRole.includes("admin") || hasAdminPermission) {
+      // SuperAdmin / admin / super_admin / SuperAdmin-created users with Admin Dashboard access
       window.location.href = "/admin/admin.html";
     } else {
       window.location.href = "/index.html";

@@ -896,4 +896,46 @@ window.closeModal = closeModal;
 window.saveEvent = saveEvent;
 window.deleteEvent = deleteEvent;
 
+function applySuperAdminControls() {
+  // Use the same logic as in auth-check.js
+  const user = JSON.parse(localStorage.getItem("user")) || {};
+  const rawRole = user.role || "";
+  const normalizedRole = rawRole.toLowerCase().replace(/[^a-z]/g, "");
+  const isSuperAdmin = normalizedRole === "superadmin";
+  const userPermissions = new Set(user.permissions || []);
+  const hasCalendarPermission = userPermissions.has("Calendar");
+  const showSuperControls = isSuperAdmin || hasCalendarPermission;
+
+  // Hide/show all .super-admin-only elements
+  document.querySelectorAll('.super-admin-only').forEach((el) => {
+    el.style.display = showSuperControls ? '' : 'none';
+  });
+
+  // Hide edit/delete buttons in event table for non-superadmin
+  const canEdit = showSuperControls;
+  if (eventTableBody) {
+    eventTableBody.querySelectorAll('button.table-btn.edit, button.table-btn.danger').forEach((btn) => {
+      btn.style.display = canEdit ? '' : 'none';
+    });
+  }
+
+  // Hide delete button in modal
+  if (deleteEventBtn) {
+    deleteEventBtn.style.display = canEdit ? '' : 'none';
+  }
+}
+
+function renderAllWithPermissions() {
+  renderAll();
+  applySuperAdminControls();
+}
+
+// Patch renderEventTable to call applySuperAdminControls after rendering
+const origRenderEventTable = renderEventTable;
+renderEventTable = function() {
+  origRenderEventTable();
+  applySuperAdminControls();
+};
+
 init();
+applySuperAdminControls();

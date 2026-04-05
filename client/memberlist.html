@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Member List | PMCF</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/memberlist.css">
 </head>
@@ -10,13 +13,18 @@
 
 <header class="navbar">
   <div class="logo">
-    <img src="assets/logo.png">
+    <img src="assets/logo.png" alt="PMCF Logo">
     <span>Pune Mizo Christian Fellowship</span>
   </div>
   <nav>
     <a href="index.html">Home</a>
-    <a class="active">Member List</a>
+    <a class="active" href="memberlist.html">Member List</a>
+    <a href="aboutus.html">About Us</a>
+    <a href="hruaitute.html">Hruaitute</a>
+    <a href="activities.html">Activities</a>
+    <a href="calendar.html">Calendar</a>
   </nav>
+  <div id="authArea"></div>
 </header>
 
 <section class="member-page">
@@ -31,19 +39,6 @@
       <option value="az">A – Z</option>
       <option value="za">Z – A</option>
     </select>
-
-    <select id="awmFilter">
-      <option value="">Awm chhan</option>
-      <option value="Zirlai">Zirlai</option>
-      <option value="Hnathawk">Hnathawk</option>
-      <option value="Others">Others</option>
-    </select>
-
-    <select id="statusFilter">
-      <option value="">Tuna Status</option>
-      <option value="Awm mek">Awm mek</option>
-      <option value="Awm tawh lo">Awm tawh lo</option>
-    </select>
   </div>
 
   <!-- TABLE -->
@@ -51,23 +46,22 @@
     <table id="memberTable">
       <thead>
         <tr>
-          <th>#</th>
           <th>Name</th>
-          <th>Email</th>
           <th>Phone</th>
           <th>Pune Address</th>
           <th>Permanent Address</th>
-          <th>Awm chhan</th>
           <th>Tuna Status</th>
-          <th>Joined</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
   </div>
+
+  <div class="pagination-bar" id="paginationBar" aria-label="Member list pagination"></div>
 </section>
 
 <script src="js/nav-toggle.js"></script>
+<script src="js/index.js"></script>
 <script src="js/memberlist.js"></script>
 </body>
 </html>

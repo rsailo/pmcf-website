@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="css/roles.css">
 </head>
 
-<body>
+<body class="roles-page">
 
-<div class="admin-layout">
+<div class="admin-layout roles-layout">
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar">
@@ -29,9 +29,9 @@
     </nav>
 
     <div class="sidebar-filter">
-      <label>Enter Year / Term</label>
+      <label>Add Year/Term</label>
       <div class="year-input-group">
-        <input type="text" id="sharedYearInput" placeholder="e.g. 2025-2026">
+        <input type="text" id="sharedYearInput" placeholder="Enter Year/Term">
         <button class="btn" id="sharedAddYearBtn">Add</button>
       </div>
 
@@ -42,36 +42,43 @@
         <button class="btn year-delete-btn" id="sharedDeleteYearBtn">Delete</button>
       </div>
 
-      <div class="info blue" id="sharedSelectedYearDisplay" style="display:none">
-        Year: <strong id="sharedSelectedYearText"></strong>
-      </div>
-      <div class="info yellow" id="sharedDefaultInfo" style="display:none">
-        📌 Default: <strong id="sharedDefaultText"></strong>
-      </div>
-      <div class="info" id="sharedYearNotice">Select or add a year to begin.</div>
     </div>
   </aside>
 
   <!-- ================= MAIN ================= -->
   <main class="main">
 
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="welcome">
-        <h2>🔐 Create Users (Admin Only)</h2>
-        <span class="subtext">Users created here can log in later</span>
+    <div class="topbar-actions dashboard-actions roles-topbar">
+      <div class="topbar-left-actions">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <span class="icon" aria-hidden="true"></span>
+          Menu
+        </button>
       </div>
-      <button class="logout">Logout</button>
+      <div class="topbar-right-actions">
+        <button class="logout">Logout</button>
+      </div>
+    </div>
+
+    <header class="topbar roles-header">
+      <div class="welcome">
+        <h2>Create Users</h2>
+        <span class="subtext">Create, edit, and manage dashboard users by year or term.</span>
+      </div>
     </header>
 
     <!-- ================= CREATE USER ================= -->
-    <section class="panel">
-      <h3>Create New User</h3>
+    <section class="panel roles-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-kicker">User Access</p>
+          <h3>Create New User</h3>
+        </div>
+      </div>
       <p class="subtext" id="termRequiredMsg">Select a year/term first to enable credential entry.</p>
 
       <div class="form-grid">
         <input type="text" id="name" placeholder="Full Name">
-        <input type="email" id="email" placeholder="Email Address">
         <input type="password" id="password" placeholder="Password">
         <input type="tel" id="phone" placeholder="Phone Number">
         <input type="text" id="designationText" placeholder="Designation (e.g. Chairman)">
@@ -87,7 +94,18 @@
           <small class="helper-text">Choose which pages the user can access (Admin Dashboard granted automatically).</small>
         </div>
 
-        <input type="file" id="photo" accept="image/*">
+        <div class="photo-upload-card">
+          <input type="file" id="photo" class="photo-upload-input" accept="image/*">
+          <label for="photo" class="photo-upload-trigger">
+            <span class="photo-upload-badge">+</span>
+            <span class="photo-upload-copy">
+              <strong>Upload a profile photo</strong>
+              <small>JPG, PNG, or WEBP up to 10MB</small>
+            </span>
+          </label>
+          <span class="photo-upload-file" id="photoFileName">No file selected</span>
+        </div>
+        <input type="hidden" id="hruaituteGroup" value="">
       </div>
 
       <div class="actions-row">
@@ -97,33 +115,40 @@
     </section>
 
     <!-- ================= USER LIST ================= -->
-    <section class="panel">
-      <h3>Created Users</h3>
+    <section class="panel roles-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="panel-kicker">Directory</p>
+          <h3>Created Users</h3>
+        </div>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Photo</th>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Designation & Role</th>
-            <th>Term</th>
-            <th>Email</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+      <div class="table-scroll roles-table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Designation, Group & Role</th>
+              <th>Term</th>
+              <th>Action</th>
+            </tr>
+          </thead>
 
-        <tbody id="userTable">
-          <!-- Filled by JS -->
-        </tbody>
-      </table>
+          <tbody id="userTable">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
     </section>
 
   </main>
 </div>
 
 <!-- ================= SCRIPTS ================= -->
+<script src="js/sidebar-toggle.js"></script>
 <script src="js/roles.js"></script>
 <script src="js/year-term-shared.js"></script>
 <script src="js/auth-check.js"></script>

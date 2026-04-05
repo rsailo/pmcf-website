@@ -10,6 +10,8 @@
   const defaultWrap = document.getElementById("sharedDefaultInfo");
   const defaultText = document.getElementById("sharedDefaultText");
   const notice = document.getElementById("sharedYearNotice");
+  const token = localStorage.getItem("token");
+  const hideYearFlagsInOptions = document.body.classList.contains("roles-page");
 
   if (!yearSelect || !setDefaultBtn) return;
 
@@ -33,6 +35,82 @@
     return d.getMonth() >= 6 ? String(y) : String(y - 1);
   }
 
+  async function loadServerYears() {
+    try {
+      const res = await fetch("/api/admin/activity-years");
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data.years) ? data.years.map((year) => String(year)) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async function persistYear(year) {
+    if (!token || !year) return false;
+    try {
+      const res = await fetch("/api/admin/activity-years", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ year }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function removeServerYear(year) {
+    if (!token || !year) return false;
+    try {
+      const res = await fetch(`/api/admin/activity-years/${encodeURIComponent(year)}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadServerDefaultYear() {
+    if (!token) return "";
+    try {
+      const res = await fetch("/api/admin/default-year", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.status === 204 || !res.ok) return "";
+      const data = await res.json();
+      return data.year ? String(data.year) : "";
+    } catch {
+      return "";
+    }
+  }
+
+  async function persistDefaultYear(year) {
+    if (!token || !year) return false;
+    try {
+      const res = await fetch("/api/admin/default-year", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ year }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   function ensureSeedYears() {
     const defaultYear = localStorage.getItem("defaultYear");
     years = [
@@ -50,20 +128,42 @@
     if (defaultYear && defaultWrap && defaultText) {
       defaultText.textContent = termLabel(defaultYear);
       defaultWrap.style.display = "block";
+    } else if (defaultWrap) {
+      defaultWrap.style.display = "none";
+    }
+  }
+
+  function syncDefaultActionState(year) {
+    if (!setDefaultBtn) return;
+    const defaultYear = localStorage.getItem("defaultYear") || "";
+    const isDefault = Boolean(year) && year === defaultYear;
+    setDefaultBtn.textContent = isDefault ? "Undefault" : "Default";
+    setDefaultBtn.classList.toggle("is-undefault", isDefault);
+
+    if (selectedWrap) {
+      selectedWrap.classList.toggle("is-default-year", isDefault);
+    }
+
+    if (yearSelect) {
+      yearSelect.classList.toggle("is-default-year", isDefault);
     }
   }
 
   function syncSelectedInfo(year) {
-    if (!selectedWrap || !selectedText) return;
-
     if (!year) {
-      selectedWrap.style.display = "none";
+      if (selectedWrap) {
+        selectedWrap.style.display = "none";
+        selectedWrap.classList.remove("is-default-year");
+      }
+      if (yearSelect) yearSelect.classList.remove("is-default-year");
+      syncDefaultActionState("");
       if (notice) notice.style.display = "block";
       return;
     }
 
-    selectedText.textContent = termLabel(year);
-    selectedWrap.style.display = "block";
+    if (selectedText) selectedText.textContent = termLabel(year);
+    if (selectedWrap) selectedWrap.style.display = "block";
+    syncDefaultActionState(year);
     if (notice) notice.style.display = "none";
     publishSelectedYear(year);
   }
@@ -72,21 +172,28 @@
     years = [...new Set(years)].sort((a, b) => a.localeCompare(b));
     localStorage.setItem("entriedYears", JSON.stringify(years));
 
-    yearSelect.innerHTML =
-      '<option value="">-- Choose --</option>' +
-      years.map((y) => `<option value="${y}">${termLabel(y)}</option>`).join("");
-
-    const defaultYear = localStorage.getItem("defaultYear");
+    const defaultYear = localStorage.getItem("defaultYear") || "";
     const active = selectedYear || defaultYear;
+
+    yearSelect.innerHTML =
+      '<option value="">-- Choose Year --</option>' +
+      years.map((y) => {
+        const flags = [];
+        if (y === active) flags.push("Selected");
+        if (y === defaultYear) flags.push("Default");
+        const suffix = hideYearFlagsInOptions || !flags.length ? "" : ` (${flags.join(", ")})`;
+        return `<option value="${y}">${termLabel(y)}${suffix}</option>`;
+      }).join("");
 
     if (active && years.includes(active)) {
       yearSelect.value = active;
-      if (yearInput) yearInput.value = termLabel(active);
       selectedYear = active;
       syncSelectedInfo(active);
     } else {
       publishSelectedYear("");
     }
+
+    if (yearInput) yearInput.value = "";
 
     syncDefaultInfo();
   }
@@ -103,7 +210,7 @@
   }
 
   if (addYearBtn && yearInput) {
-    addYearBtn.addEventListener("click", () => {
+    addYearBtn.addEventListener("click", async () => {
       const year = parseTerm(yearInput.value);
       if (!year) {
         alert("Use format YYYY-YYYY and continuous term (e.g. 2025-2026)");
@@ -111,6 +218,7 @@
       }
 
       if (!years.includes(year)) years.push(year);
+      await persistYear(year);
       selectedYear = year;
       renderDropdown();
     });
@@ -119,23 +227,35 @@
   yearSelect.addEventListener("change", () => {
     const year = yearSelect.value;
     selectedYear = year || "";
-    if (year && yearInput) yearInput.value = termLabel(year);
+    if (yearInput) yearInput.value = "";
     syncSelectedInfo(year);
   });
 
-  setDefaultBtn.addEventListener("click", () => {
+  setDefaultBtn.addEventListener("click", async () => {
     if (!selectedYear) {
       alert("Select a year first");
       return;
     }
 
+    const currentDefaultYear = localStorage.getItem("defaultYear") || "";
+    if (selectedYear === currentDefaultYear) {
+      localStorage.removeItem("defaultYear");
+      syncDefaultInfo();
+      syncSelectedInfo(selectedYear);
+      alert(`Removed default year from ${termLabel(selectedYear)}`);
+      return;
+    }
+
     localStorage.setItem("defaultYear", selectedYear);
+    await persistYear(selectedYear);
+    await persistDefaultYear(selectedYear);
     syncDefaultInfo();
+    syncSelectedInfo(selectedYear);
     alert(`Default year set: ${termLabel(selectedYear)}`);
   });
 
   if (deleteYearBtn) {
-    deleteYearBtn.addEventListener("click", () => {
+    deleteYearBtn.addEventListener("click", async () => {
       const targetYear = selectedYear || yearSelect.value || localStorage.getItem("defaultYear");
       if (!targetYear) {
         alert("Select a year first");
@@ -145,6 +265,7 @@
       if (!confirm(`Delete term ${termLabel(targetYear)}?`)) return;
 
       years = years.filter((y) => y !== targetYear);
+      await removeServerYear(targetYear);
       ensureSeedYears();
       years = [...new Set(years)];
 
@@ -159,6 +280,17 @@
     });
   }
 
-  ensureSeedYears();
-  renderDropdown();
+  async function init() {
+    const serverYears = await loadServerYears();
+    const serverDefaultYear = await loadServerDefaultYear();
+    if (serverDefaultYear) {
+      localStorage.setItem("defaultYear", serverDefaultYear);
+      selectedYear = serverDefaultYear;
+    }
+    years = [...new Set([...years, ...serverYears].filter(Boolean).map(String))];
+    ensureSeedYears();
+    renderDropdown();
+  }
+
+  init();
 })();

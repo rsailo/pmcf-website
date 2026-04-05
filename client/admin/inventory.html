@@ -1,154 +1,196 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>PMCF Inventory</title>
-
-<link rel="stylesheet" href="css/admin.css">
-<link rel="stylesheet" href="css/inventory.css">
-
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PMCF Inventory Dashboard</title>
+	<link rel="stylesheet" href="css/admin.css">
+	<link rel="stylesheet" href="css/inventory.css">
 </head>
-<body>
+<body class="inventory-dashboard-page">
 
-<div class="admin-layout">
+<div class="admin-layout inventory-layout">
 
-<!-- ===== SIDEBAR ===== -->
-<aside class="sidebar">
+	<aside class="sidebar inventory-sidebar">
+		<div class="brand">
+			<img src="../assets/logo.png" alt="PMCF Logo">
+			<span>Admin PMCF</span>
+		</div>
 
-<div class="brand">
-<img src="../assets/logo.png">
-<span>Admin PMCF</span>
+		<nav class="menu">
+			<a href="admin.html">Dashboard</a>
+			<a class="active" href="inventory.html">Inventory</a>
+			<a href="../index.html">Back to Main Page</a>
+		</nav>
+
+		<section class="sidebar-panel sheet-panel">
+			<p class="panel-kicker">Live Source</p>
+			<h3>Google Sheet</h3>
+			<p class="sidebar-copy">Inventory dashboard data is fetched from the connected Google Sheet and summarized here automatically.</p>
+			<div class="sidebar-actions">
+				<button id="refreshBtn" type="button" class="primary-action">Refresh Data</button>
+				<button id="openSheetBtn" type="button" class="secondary-action">Edit Sheet</button>
+			</div>
+			<div class="sync-meta">
+				<span>Last Sync</span>
+				<strong id="lastUpdated">Waiting...</strong>
+			</div>
+		</section>
+
+		<section class="sidebar-panel focus-panel">
+			<p class="panel-kicker">Quick Focus</p>
+			<div class="focus-grid">
+				<div>
+					<span>Top Department</span>
+					<strong id="topCategory">--</strong>
+				</div>
+				<div>
+					<span>Critical Rows</span>
+					<strong id="criticalCount">0</strong>
+				</div>
+			</div>
+		</section>
+	</aside>
+
+	<main class="main inventory-main">
+		<div class="topbar-actions dashboard-actions">
+			<div class="topbar-left-actions">
+				<span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">Read-only mode</span>
+				<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+					<span class="icon" aria-hidden="true"></span>
+					Menu
+				</button>
+			</div>
+
+			<div class="topbar-right-actions">
+				<div class="admin-user-chip" id="adminUserChip">
+					<div class="admin-user-avatar" id="adminUserAvatar">A</div>
+					<div class="admin-user-meta">
+						<strong id="adminUserName">Admin PMCF</strong>
+						<span id="adminUserDesignation">Inventory Access</span>
+					</div>
+				</div>
+				<button class="logout" type="button">Logout</button>
+			</div>
+		</div>
+
+		<section class="panel inventory-hero">
+			<div class="inventory-hero-content">
+				<p class="panel-kicker">PMCF Inventory</p>
+				<div class="hero-summary-row">
+					<div class="hero-chip">
+						<span>Sheet Status</span>
+						<strong id="sheetStatus">Connecting</strong>
+					</div>
+					<div class="hero-chip">
+						<span>Tracked Departments</span>
+						<strong id="categoryCount">0</strong>
+					</div>
+				</div>
+				<p class="status-banner" id="statusBanner">Loading inventory data...</p>
+			</div>
+		</section>
+
+		<section class="panel category-tabs-panel">
+			<div class="panel-heading">
+				<div>
+					<p class="panel-kicker">Departments</p>
+					<h3>Browse By Department</h3>
+				</div>
+			</div>
+			<div class="sheet-tabs" id="sheetTabs"></div>
+		</section>
+
+		<section class="stats-grid" aria-label="Inventory summary cards">
+			<article class="summary-card total-card">
+				<span>Total Items</span>
+				<h2 id="total">0</h2>
+			</article>
+
+			<article class="summary-card functional-card">
+				<span>Functional</span>
+				<h2 id="functional">0</h2>
+			</article>
+
+			<article class="summary-card nf-card">
+				<span>Not Functional</span>
+				<h2 id="nf">0</h2>
+			</article>
+
+			<article class="summary-card sold-card">
+				<span>Sold</span>
+				<h2 id="sold">0</h2>
+			</article>
+		</section>
+
+		<section class="panel filter-panel">
+			<div class="panel-heading">
+				<div>
+					<p class="panel-kicker">Filters</p>
+					<h3>Find Inventory Fast</h3>
+				</div>
+			</div>
+
+			<div class="inventory-filters">
+				<input id="searchInput" type="search" placeholder="Search item, brand, location...">
+
+				<select id="statusFilter">
+					<option value="">All Status</option>
+					<option value="F">Functional</option>
+					<option value="NF">Not Functional</option>
+					<option value="S">Sold</option>
+					<option value="D">Discarded</option>
+					<option value="NR">No Record</option>
+				</select>
+
+				<select id="departmentFilter">
+					<option value="">All Departments</option>
+				</select>
+
+				<select id="categoryFilter">
+					<option value="">All Categories</option>
+				</select>
+
+				<select id="locationFilter">
+					<option value="">All Locations</option>
+				</select>
+			</div>
+		</section>
+
+		<section class="panel records-panel">
+			<div class="panel-heading">
+				<div>
+					<p class="panel-kicker">Records</p>
+					<h3>Inventory Records</h3>
+					<p class="empty-state" id="resultsMeta">Showing all rows from the selected sheet.</p>
+				</div>
+			</div>
+
+			<div class="table-scroll">
+				<table class="inventory-table">
+					<thead>
+						<tr>
+							<th>Item</th>
+							<th>Brand</th>
+							<th>Qty</th>
+							<th>Department</th>
+							<th>Category</th>
+							<th>Sub-Category</th>
+							<th>Location</th>
+							<th>Status</th>
+							<th>Remark</th>
+						</tr>
+					</thead>
+					<tbody id="recordsBody"></tbody>
+				</table>
+			</div>
+		</section>
+	</main>
 </div>
 
-<nav class="menu">
-
-<div class="menu-section active">Inventory</div>
-
-<a href="admin.html">← Back to Dashboard</a>
-<a href="#">Add Item</a>
-<a href="#">Edit Items</a>
-
-<button class="btn btn-primary" id="exportBtn">Export CSV</button>
-
-<input type="file" id="csvInput" hidden accept=".csv">
-<button class="btn btn-success" onclick="csvInput.click()">
-Import CSV
-</button>
-
-</nav>
-
-</aside>
-
-<!-- ===== MAIN ===== -->
-<main class="main">
-
-<!-- HERO -->
-<section class="hero">
-
-<div>
-<h2>📦 Inventory Manager</h2>
-<p>Manage and track all PMCF equipment inventory</p>
-</div>
-
-<div class="hero-right">
-<div>
-<span>Total Records</span>
-<h3 id="heroTotal">0</h3>
-</div>
-
-<div>
-<span>System Status</span>
-<h3 class="ok">Healthy</h3>
-</div>
-</div>
-
-</section>
-
-<!-- FILTERS -->
-<section class="filters">
-
-<input id="searchInput" placeholder="Search item...">
-
-<select id="statusFilter">
-<option value="">All Status</option>
-<option value="F">Functional</option>
-<option value="NF">Non Functional</option>
-<option value="S">Sold</option>
-<option value="D">Discarded</option>
-<option value="NR">No Record</option>
-</select>
-
-<select id="categoryFilter">
-<option value="">All Category</option>
-<option>Sound System</option>
-<option>Musical Instrument</option>
-<option>Accessories</option>
-<option>Other</option>
-</select>
-
-<select id="sortSelect">
-<option value="">Sort By</option>
-<option value="nameAsc">Item A-Z</option>
-<option value="nameDesc">Item Z-A</option>
-<option value="qtyHigh">Qty High → Low</option>
-<option value="qtyLow">Qty Low → High</option>
-</select>
-
-</section>
-
-<!-- STATS -->
-<section class="stats">
-
-<div class="stat-card blue">
-<span>Total</span>
-<h3 id="totalCount">0</h3>
-</div>
-
-<div class="stat-card green">
-<span>Functional</span>
-<h3 id="fCount">0</h3>
-</div>
-
-<div class="stat-card orange">
-<span>Non Functional</span>
-<h3 id="nfCount">0</h3>
-</div>
-
-<div class="stat-card grey">
-<span>Sold</span>
-<h3 id="sCount">0</h3>
-</div>
-
-</section>
-
-<!-- TABLE -->
-<section class="panel table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>Item</th>
-<th>Brand</th>
-<th>Qty</th>
-<th>Category</th>
-<th>Location</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-
-<tbody id="tableBody"></tbody>
-
-</table>
-
-</section>
-
-</main>
-</div>
-
+<script src="js/sidebar-toggle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/inventory.js"></script>
+<script src="js/auth-check.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 .member-page{
   padding:40px;
+  max-width:1280px;
+  margin:0 auto;
 }
 
 .member-page h1{
@@ -14,12 +16,15 @@
   border-radius:20px;
   box-shadow:0 20px 50px rgba(0,0,0,.1);
   overflow-x:auto;
+  overflow-y:hidden;
+  border:1px solid rgba(74,125,255,0.08);
+  -webkit-overflow-scrolling:touch;
 }
 
 table{
   width:100%;
   border-collapse:collapse;
-  min-width:1100px;
+  min-width:900px;
 }
 
 thead{
@@ -31,6 +36,23 @@ th, td{
   padding:14px 18px;
   text-align:left;
   font-size:14px;
+  white-space:nowrap;
+  vertical-align:top;
+}
+
+.address-cell{
+  white-space:normal;
+  min-width:220px;
+  max-width:300px;
+}
+
+.address-text{
+  line-height:1.45;
+  display:-webkit-box;
+  line-clamp:2;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
 tbody tr:nth-child(even){
@@ -39,6 +61,41 @@ tbody tr:nth-child(even){
 
 tbody tr:hover{
   background:#eaf0ff;
+}
+
+.pagination-bar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+
+.page-status{
+  color:#53698f;
+  font-size:14px;
+  font-weight:700;
+}
+
+.page-btn{
+  padding:10px 16px;
+  border:none;
+  border-radius:999px;
+  background:#4a7dff;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s ease, opacity .2s ease;
+}
+
+.page-btn:hover:not(:disabled){
+  background:#3b68d4;
+}
+
+.page-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
 }
 .filter-bar{
   display:flex;
@@ -61,4 +118,88 @@ tbody tr:hover{
 .filter-bar select:focus{
   outline:none;
   border-color:#4a7dff;
+}
+
+@media (max-width: 900px) {
+  .member-page{
+    padding:24px 16px 28px;
+  }
+
+  .member-page h1{
+    font-size:28px;
+    margin-bottom:18px;
+  }
+
+  .filter-bar{
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .filter-bar input,
+  .filter-bar select{
+    min-width:160px;
+    flex:1 1 160px;
+  }
+
+  .table-hint{
+    display:block;
+    margin:0 0 12px;
+    color:#58709a;
+    font-size:13px;
+    font-weight:600;
+  }
+
+  .table-wrapper{
+    border-radius:18px;
+    box-shadow:0 18px 34px rgba(16,40,78,0.1);
+  }
+
+  table{
+    min-width:900px;
+  }
+
+  thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+  }
+
+  th, td{
+    padding:13px 15px;
+    font-size:13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .member-page{
+    padding:20px 12px 24px;
+  }
+
+  .member-page h1{
+    font-size:24px;
+  }
+
+  .filter-bar{
+    gap:10px;
+  }
+
+  .filter-bar input,
+  .filter-bar select{
+    min-width:100%;
+    width:100%;
+    flex:1 1 100%;
+  }
+
+  .table-wrapper{
+    border-radius:16px;
+  }
+
+  table{
+    min-width:900px;
+  }
+
+  th, td{
+    padding:12px 14px;
+    font-size:12px;
+  }
 }

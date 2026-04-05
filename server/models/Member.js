@@ -7,12 +7,19 @@ const MemberSchema = new mongoose.Schema({
 
   puneAddress: { type: String, required: true },
   mizoramAddress: { type: String, required: true },
-  awmChhan: { type: String, required: true },   // Zirlai / Hnathawk / text
-  tunaStatus: { type: String, required: true }, // Awm mek / Awm tawh lo
+  awmChhan: { type: String, required: true },   // Zirlai / Hna / Chhungkua / text
+  tunaStatus: { type: String, required: true, default: "Awm mek(Present)" }, // Awm mek(Present) / Awm tawh lo(Left Pune)
 
   dateOfBirth: { type: Date },
   parentName: { type: String },
   parentContact: { type: String },
+  emergencyContactName: { type: String },
+  emergencyContactNumber: { type: String },
+  puneSinceDate: { type: Date },
+  pmcfProgramRoles: {
+    type: [String],
+    default: []
+  },
 
   password: { type: String, required: true },
 

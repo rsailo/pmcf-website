@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
   name: String,
-  email: { type: String, unique: true },
+  email: { type: String, trim: true, sparse: true },
   password: String,
 
   role: {
@@ -12,7 +12,12 @@ const userSchema = new mongoose.Schema({
   },
 
   designation: String,
-  phone: String,
+  hruaituteGroup: String,
+  excludeFromHruaituteArchive: {
+    type: Boolean,
+    default: false
+  },
+  phone: { type: String, unique: true, sparse: true, trim: true },
   permissions: {
     type: [String],
     default: []

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/members.css">
 </head>
 
-<body>
+<body class="add-member-page">
 
 <div class="admin-layout">
 
@@ -29,7 +29,7 @@
   <main class="main">
     <header class="topbar">
       <div class="welcome">
-        <h2>🧾 Add Member</h2>
+        <h2>Add Member</h2>
         <span class="subtext">Fill in the member details to provision a new account.</span>
       </div>
       <div class="topbar-actions">
@@ -38,7 +38,23 @@
       </div>
     </header>
 
-    <section class="panel">
+    <section class="add-member-hero">
+      <article class="hero-card hero-card-primary">
+        <p class="hero-kicker">Fast Onboarding</p>
+        <h3>Create a Member Account</h3>
+        <p>Capture core details now, then let the member update their password after first login.</p>
+      </article>
+      <article class="hero-card hero-card-secondary">
+        <p class="hero-kicker">Checklist</p>
+        <ul class="hero-list">
+          <li>Use a valid email address</li>
+          <li>Pick the correct awm chhan</li>
+          <li>Set a temporary password</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel add-member-panel">
       <div class="panel-head">
         <div>
           <h3>Register Member</h3>
@@ -47,36 +63,109 @@
         <span class="pill note">All fields required</span>
       </div>
 
-      <div class="form-grid three-col">
-        <input id="nameInput" type="text" placeholder="Full Name">
-        <input id="emailInput" type="email" placeholder="Email">
-        <input id="phoneInput" type="tel" placeholder="Phone">
+      <div class="form-grid three-col add-member-form-grid">
+        <label class="field-card">
+          <span class="field-label">Full Name</span>
+          <input id="nameInput" type="text" placeholder="Enter full name">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Email</span>
+          <input id="emailInput" type="email" placeholder="Enter email address">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Phone</span>
+          <input id="phoneInput" type="tel" placeholder="Enter phone number">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Date of Birth</span>
+          <input id="dobInput" type="date">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Parent Name</span>
+          <input id="parentNameInput" type="text" placeholder="Enter parent's name">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Parent Contact</span>
+          <input id="parentContactInput" type="tel" placeholder="Enter parent's contact number">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Emergency Contact Name</span>
+          <input id="emergencyContactNameInput" type="text" placeholder="Enter emergency contact name">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Emergency Contact Number</span>
+          <input id="emergencyContactNumberInput" type="tel" placeholder="Enter emergency contact number">
+        </label>
 
-        <input id="puneInput" type="text" placeholder="Pune Address">
-        <input id="mizoramInput" type="text" placeholder="Mizoram Address">
-        <select id="awmSelect">
-          <option value="">Awm Chhan (Reason)</option>
-          <option value="Zirlai">Zirlai</option>
-          <option value="Hnathawk">Hnathawk</option>
-          <option value="Others">Others</option>
-        </select>
+        <label class="field-card field-span-2">
+          <span class="field-label">Pune Address</span>
+          <input id="puneInput" type="text" placeholder="Enter Pune address">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Mizoram Address</span>
+          <input id="mizoramInput" type="text" placeholder="Enter permanent address">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Pune Since Date</span>
+          <input id="puneSinceDateInput" type="date">
+        </label>
 
-        <input id="awmOtherInput" class="hidden" type="text" placeholder="If Others, specify reason">
-        <select id="tunaSelect">
-          <option value="">Tuna Status</option>
-          <option value="Awm mek">Awm mek</option>
-          <option value="Awm tawh lo">Awm tawh lo</option>
-        </select>
-        <select id="statusInput">
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
+        <label class="field-card">
+          <span class="field-label">Awm Chhan</span>
+          <select id="awmSelect">
+            <option value="">Select reason</option>
+            <option value="Zirlai">Zirlai</option>
+            <option value="Hna">Hna (Employment)</option>
+            <option value="Chhungkua">Chhungkua (Family)</option>
+            <option value="Others">Others</option>
+          </select>
+        </label>
 
-        <input id="passwordInput" type="password" placeholder="Temporary Password">
+        <label class="field-card hidden" id="awmOtherField">
+          <span class="field-label">Other Reason</span>
+          <input id="awmOtherInput" class="hidden" type="text" placeholder="Specify other reason">
+        </label>
+        <label class="field-card">
+          <span class="field-label">Tuna Status</span>
+          <select id="tunaSelect">
+            <option value="">Select tuna status</option>
+            <option value="Awm mek(Present)">Awm mek(Present)</option>
+            <option value="Awm tawh lo(Left Pune)">Awm tawh lo(Left Pune)</option>
+          </select>
+        </label>
+
+        <div class="field-card field-span-full role-panel">
+          <span class="field-label">PMCF program-a i chanvo chan theih tûr</span>
+          <div class="role-grid">
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Ṭantu (Bible Reading & Prayer)"> <span>Ṭantu (Bible Reading & Prayer)</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Receptionist/Ushering"> <span>Receptionist/Ushering</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Zai Hruai (Worship Lead)"> <span>Zai Hruai (Worship Lead)</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Zai (Singing)"> <span>Zai (Singing)</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Hla Hril"> <span>Hla Hril</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Guitarist"> <span>Guitarist</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Bassist"> <span>Bassist</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Keyboardist"> <span>Keyboardist</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Drummer"> <span>Drummer</span></label>
+            <label class="role-option"><input type="checkbox" name="pmcfProgramRoles" value="Khuangpu"> <span>Khuangpu</span></label>
+            <label class="role-option"><input id="pmcfProgramRoleOtherToggle" type="checkbox" name="pmcfProgramRoles" value="__other__"> <span>Others</span></label>
+          </div>
+        </div>
+
+        <label class="field-card hidden" id="pmcfProgramRoleOtherField">
+          <span class="field-label">Other PMCF Role</span>
+          <input id="pmcfProgramRoleOtherInput" class="hidden" type="text" placeholder="Specify other PMCF role">
+        </label>
+
+        <label class="field-card field-span-2">
+          <span class="field-label">Temporary Password</span>
+          <input id="passwordInput" type="password" placeholder="Create temporary password">
+        </label>
       </div>
 
-      <button class="primary-btn" id="registerMemberBtn">Register Member</button>
-      <p class="subtext" id="registerFeedback" style="margin-top:12px;"></p>
+      <div class="add-member-actions">
+        <button class="primary-btn" id="registerMemberBtn">Register Member</button>
+        <p class="subtext register-feedback" id="registerFeedback"></p>
+      </div>
     </section>
   </main>
 </div>

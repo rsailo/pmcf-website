@@ -1,95 +1,157 @@
 let members = [];
+const PAGE_SIZE = 100;
 
 document.addEventListener("DOMContentLoaded", () => {
   const tbody = document.querySelector("#memberTable tbody");
   const searchInput = document.getElementById("searchInput");
   const sortSelect = document.getElementById("sortSelect");
-  const awmFilter = document.getElementById("awmFilter");
-  const statusFilter = document.getElementById("statusFilter");
+  const paginationBar = document.getElementById("paginationBar");
+  let currentPage = 1;
+
+  const canonicalizeTunaStatus = (value) => {
+    const normalized = String(value || "Awm mek(Present)")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
+
+    if (normalized === "awmtawhloleftpune" || normalized === "awmtawhlo") {
+      return "Awm tawh lo(Left Pune)";
+    }
+
+    return "Awm mek(Present)";
+  };
 
   /* ================= FETCH MEMBERS ================= */
   async function loadMembers() {
     try {
-      const res = await fetch("/api/member/all");
+      const res = await fetch(`/api/member/all?ts=${Date.now()}`, {
+        cache: "no-store"
+      });
 
       if (!res.ok) {
         throw new Error("Failed to fetch members");
       }
 
-      members = await res.json();
-      renderTable(members);
+      const data = await res.json();
+      members = Array.isArray(data) ? data.slice() : [];
+      renderTable(getFilteredMembers(), 1);
 
     } catch (err) {
       console.error(err);
       tbody.innerHTML = `
         <tr>
-          <td colspan="9" style="text-align:center;color:red;">
+          <td colspan="5" style="text-align:center;color:red;">
             Failed to load members
           </td>
         </tr>
       `;
+      if (paginationBar) {
+        paginationBar.innerHTML = "";
+      }
     }
   }
 
   /* ================= RENDER TABLE ================= */
-  function renderTable(data) {
+  function renderTable(data, page = 1) {
     tbody.innerHTML = "";
+    currentPage = page;
 
     if (data.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="9" style="text-align:center;">
+          <td colspan="5" style="text-align:center;">
             No members found
           </td>
         </tr>
       `;
+      if (paginationBar) {
+        paginationBar.innerHTML = "";
+      }
       return;
     }
 
-    data.forEach((m, i) => {
+    const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+    const safePage = Math.min(Math.max(page, 1), totalPages);
+    currentPage = safePage;
+    const startIndex = (safePage - 1) * PAGE_SIZE;
+    const pageItems = data.slice(startIndex, startIndex + PAGE_SIZE);
+
+    pageItems.forEach((m) => {
       const tr = document.createElement("tr");
 
-      tr.innerHTML = `
-        <td>${i + 1}</td>
-        <td>${m.name || '-'}</td>
-        <td>${m.email || '-'}</td>
-        <td>${m.phone || '-'}</td>
-        <td>${m.puneAddress || '-'}</td>
-        <td>${m.mizoramAddress || '-'}</td>
-        <td>${m.awmChhan || '-'}</td>
-        <td>${m.tunaStatus || '-'}</td>
-        <td>${m.createdAt ? new Date(m.createdAt).toLocaleDateString() : '-'}</td>
-      `;
+      const nameCell = document.createElement("td");
+      nameCell.textContent = m.name || "-";
+      tr.appendChild(nameCell);
+
+      const phoneCell = document.createElement("td");
+      phoneCell.textContent = m.phone || "-";
+      tr.appendChild(phoneCell);
+
+      const puneCell = document.createElement("td");
+      puneCell.className = "address-cell";
+      puneCell.title = m.puneAddress || "-";
+      const puneText = document.createElement("span");
+      puneText.className = "address-text";
+      puneText.textContent = m.puneAddress || "-";
+      puneCell.appendChild(puneText);
+      tr.appendChild(puneCell);
+
+      const mizoramCell = document.createElement("td");
+      mizoramCell.className = "address-cell";
+      mizoramCell.title = m.mizoramAddress || "-";
+      const mizoramText = document.createElement("span");
+      mizoramText.className = "address-text";
+      mizoramText.textContent = m.mizoramAddress || "-";
+      mizoramCell.appendChild(mizoramText);
+      tr.appendChild(mizoramCell);
+
+      const tunaCell = document.createElement("td");
+      tunaCell.textContent = canonicalizeTunaStatus(m.tunaStatus);
+      tr.appendChild(tunaCell);
 
       tbody.appendChild(tr);
+    });
+
+    renderPagination(data.length, safePage);
+  }
+
+  function renderPagination(totalItems, page) {
+    if (!paginationBar) return;
+
+    const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+
+    if (totalPages <= 1) {
+      paginationBar.innerHTML = "";
+      return;
+    }
+
+    const startRow = (page - 1) * PAGE_SIZE + 1;
+    const endRow = Math.min(page * PAGE_SIZE, totalItems);
+
+    paginationBar.innerHTML = `
+      <button type="button" class="page-btn" data-page="${page - 1}" ${page === 1 ? "disabled" : ""}>Previous</button>
+      <span class="page-status">Showing ${startRow}-${endRow} of ${totalItems}</span>
+      <button type="button" class="page-btn" data-page="${page + 1}" ${page === totalPages ? "disabled" : ""}>Next</button>
+    `;
+
+    paginationBar.querySelectorAll(".page-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const nextPage = Number(button.dataset.page);
+        if (!Number.isFinite(nextPage) || nextPage < 1 || nextPage > totalPages) return;
+        renderTable(getFilteredMembers(), nextPage);
+      });
     });
   }
 
   /* ================= APPLY FILTERS ================= */
-  function applyFilters() {
+  function getFilteredMembers() {
     let filtered = [...members];
 
     // Search by name
     const search = searchInput.value.toLowerCase();
     if (search) {
       filtered = filtered.filter(m =>
-        m.name.toLowerCase().includes(search)
-      );
-    }
-
-    // Filter by Awm chhan
-    if (awmFilter.value) {
-      filtered = filtered.filter(m =>
-        awmFilter.value === "Others"
-          ? !["Zirlai", "Hnathawk"].includes(m.awmChhan)
-          : m.awmChhan === awmFilter.value
-      );
-    }
-
-    // Filter by Tuna Status
-    if (statusFilter.value) {
-      filtered = filtered.filter(m =>
-        m.tunaStatus === statusFilter.value
+        String(m.name || "").toLowerCase().includes(search)
       );
     }
 
@@ -101,14 +163,16 @@ document.addEventListener("DOMContentLoaded", () => {
       filtered.sort((a, b) => b.name.localeCompare(a.name));
     }
 
-    renderTable(filtered);
+    return filtered;
+  }
+
+  function applyFilters() {
+    renderTable(getFilteredMembers(), 1);
   }
 
   /* ================= EVENTS ================= */
   searchInput.addEventListener("input", applyFilters);
   sortSelect.addEventListener("change", applyFilters);
-  awmFilter.addEventListener("change", applyFilters);
-  statusFilter.addEventListener("change", applyFilters);
 
   /* ================= INIT ================= */
   loadMembers();

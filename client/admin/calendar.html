@@ -19,7 +19,7 @@
 
       <div class="sidebar-section">
         <h4>Year Controls</h4>
-        <div class="input-group">
+        <div class="input-group super-admin-only">
           <input id="addYearInput" placeholder="e.g., 2026-2027" />
           <button id="addYearBtn" class="btn primary" type="button">Add</button>
         </div>
@@ -27,13 +27,13 @@
         <label for="termSelect">Current Term</label>
         <div class="input-group two-col">
           <select id="termSelect"></select>
-          <button id="deleteTermBtn" class="btn danger" type="button">Delete</button>
+          <button id="deleteTermBtn" class="btn danger super-admin-only" type="button">Delete</button>
         </div>
       </div>
 
       <div class="sidebar-section">
         <h4>Import / Export</h4>
-        <div class="input-group two-col">
+        <div class="input-group two-col super-admin-only">
           <input id="importCsv" type="file" accept=".csv" />
           <button id="exportCsvBtn" class="btn ghost" type="button">CSV</button>
         </div>
@@ -63,8 +63,8 @@
 
     <section class="calendar-actions-panel">
       <button id="printCalendarBtn" type="button" class="calendar-action-btn solid">Print Calendar</button>
-      <button id="importCalendarBtn" type="button" class="calendar-action-btn ghost">Import Calendar</button>
-      <button id="exportEventsBtn" type="button" class="calendar-action-btn solid">Export Events</button>
+      <button id="importCalendarBtn" type="button" class="calendar-action-btn ghost super-admin-only">Import Calendar</button>
+      <button id="exportEventsBtn" type="button" class="calendar-action-btn solid super-admin-only">Export Events</button>
     </section>
 
     <section class="edit-view-panel">
@@ -98,6 +98,7 @@
           </tr>
         </thead>
         <tbody id="eventTableBody"></tbody>
+        <!-- Edit/Delete buttons will be hidden for non-superadmin via JS -->
       </table>
     </section>
   </main>
@@ -110,6 +111,7 @@
     <input id="eventTitle" placeholder="Enter event name" />
     <div class="modal-actions">
       <button id="deleteEventBtn" class="btn danger" onclick="deleteEvent()">Delete</button>
+        <!-- This button will be hidden for non-superadmin via JS -->
       <button class="btn ghost" onclick="closeModal()">Cancel</button>
       <button class="btn primary" onclick="saveEvent()">Save</button>
     </div>

@@ -1,17 +1,25 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userPermissions = new Set(storedUser.permissions || []);
+  const normalizedRole = String(storedUser.role || "").toLowerCase().replace(/[^a-z]/g, "");
+  const isSuperAdmin = normalizedRole === "superadmin";
+  const canEditMembers = isSuperAdmin || userPermissions.has("Members");
+
   const MAX_ROWS = 100;
   const token = localStorage.getItem("token");
 
   const membersBody = document.getElementById("membersBody");
   const memberSearch = document.getElementById("memberSearch");
-  const statusFilter = document.getElementById("statusFilter");
+  const awmChhanFilter = document.getElementById("awmChhanFilter");
+  const tunaStatusFilter = document.getElementById("tunaStatusFilter");
   const tableNote = document.getElementById("tableNote");
   const paginationLabel = document.getElementById("paginationLabel");
   const prevPageBtn = document.getElementById("prevPageBtn");
   const nextPageBtn = document.getElementById("nextPageBtn");
 
   const totalMembersEl = document.getElementById("totalMembers");
-  const activeMembersEl = document.getElementById("activeMembers");
+  const presentMembersEl = document.getElementById("presentMembers");
+  const leftMembersEl = document.getElementById("leftMembers");
   const lastUpdatedEl = document.getElementById("lastUpdated");
 
   const modal = document.getElementById("memberModal");
@@ -26,10 +34,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const editDob = document.getElementById("editDob");
   const editParentName = document.getElementById("editParentName");
   const editParentContact = document.getElementById("editParentContact");
+  const editEmergencyContactName = document.getElementById("editEmergencyContactName");
+  const editEmergencyContactNumber = document.getElementById("editEmergencyContactNumber");
   const editAwm = document.getElementById("editAwm");
   const editAwmOther = document.getElementById("editAwmOther");
+  const editAwmOtherField = document.getElementById("editAwmOtherField");
+  const editPuneSinceDate = document.getElementById("editPuneSinceDate");
   const editTuna = document.getElementById("editTuna");
-  const editStatus = document.getElementById("editStatus");
+  const editPassword = document.getElementById("editPassword");
+  const editPmcfProgramRoleOtherToggle = document.getElementById("editPmcfProgramRoleOtherToggle");
+  const editPmcfProgramRoleOtherField = document.getElementById("editPmcfProgramRoleOtherField");
+  const editPmcfProgramRoleOther = document.getElementById("editPmcfProgramRoleOther");
   const sortFilter = document.getElementById("sortFilter");
   const importFeedback = document.getElementById("importFeedback");
   const bulkImportInput = document.getElementById("bulkImportInput");
@@ -55,18 +70,71 @@ document.addEventListener("DOMContentLoaded", () => {
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   };
 
-  const statusText = (value) => (value || "active").toLowerCase();
   const getSortValue = () => sortFilter?.value || "";
+  const canonicalizeTunaStatus = (value) => {
+    const normalized = String(value || "Awm mek(Present)")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
 
-  const updateStats = () => {
-    const total = members.length;
-    const active = members.filter((m) => statusText(m.status) === "active").length;
+    if (normalized === "awmtawhloleftpune" || normalized === "awmtawhlo") {
+      return "Awm tawh lo(Left Pune)";
+    }
+
+    return "Awm mek(Present)";
+  };
+
+  const normalizeTunaStatus = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+
+    const normalized = raw
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
+
+    if (normalized === "awmtawhloleftpune" || normalized === "awmtawhlo") {
+      return "awmtawhlo";
+    }
+
+    return "awmmek";
+  };
+
+  const updateStats = (sourceMembers = members) => {
+    const total = sourceMembers.length;
+    const present = sourceMembers.filter((m) => normalizeTunaStatus(m.tunaStatus) === "awmmek").length;
+    const leftPune = sourceMembers.filter((m) => normalizeTunaStatus(m.tunaStatus) === "awmtawhlo").length;
 
     if (totalMembersEl) totalMembersEl.textContent = total;
-    if (activeMembersEl) activeMembersEl.textContent = active;
+    if (presentMembersEl) presentMembersEl.textContent = present;
+    if (leftMembersEl) leftMembersEl.textContent = leftPune;
     if (lastUpdatedEl) {
       const now = new Date();
-      lastUpdatedEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      lastUpdatedEl.textContent = now.toLocaleString([], {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+  };
+
+  const syncAwmChhanFilterOptions = () => {
+    if (!awmChhanFilter) return;
+
+    const currentValue = awmChhanFilter.value;
+
+    awmChhanFilter.innerHTML = '<option value="">Awm Chhan</option>';
+
+    STANDARD_AWM_CHHAN_OPTIONS.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      awmChhanFilter.appendChild(option);
+    });
+
+    if (STANDARD_AWM_CHHAN_OPTIONS.includes(currentValue)) {
+      awmChhanFilter.value = currentValue;
     }
   };
 
@@ -78,24 +146,75 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const headerMap = {
     name: "name",
+    fullname: "name",
+    hmingpumfullname: "name",
     email: "email",
+    emailaddress: "email",
     phone: "phone",
+    phonenumber: "phone",
+    mobilenumber: "phone",
+    phonenumbermobile: "phone",
     puneaddress: "puneAddress",
+    puneaddresscurrentaddress: "puneAddress",
     mizoramaddress: "mizoramAddress",
+    permanentaddress: "mizoramAddress",
     reason: "reason",
     awmchhan: "reason",
+    purpose: "reason",
+    otherreason: "otherReason",
+    puneaiawmchhan: "reason",
+    puneailoawmchhanpurposeofcomingtopune: "reason",
+    puneailoawmchhanpurposeofcomingtopunezirlaistudieshnaemploymentothers: "reason",
     tunastatus: "tunaStatus",
     dateofbirth: "dateOfBirth",
     dob: "dateOfBirth",
     birthdate: "dateOfBirth",
+    piannidob: "dateOfBirth",
     parentname: "parentName",
+    parentsname: "parentName",
     parentcontact: "parentContact",
+    parentscontactnumber: "parentContact",
+    nupahmingparentsname: "parentName",
+    nupaphonenumberparentscontactnumber: "parentContact",
+    emergencycontactname: "emergencyContactName",
+    emergencycontacthmingname: "emergencyContactName",
+    emergencycontactnumber: "emergencyContactNumber",
+    emergencycontactphonenumber: "emergencyContactNumber",
+    emergencyphone: "emergencyContactNumber",
+    emergencycontactnamenumber: "emergencyContactNumber",
+    emergencycontactnamenumbercombined: "emergencyCombined",
+    emergencycontactnamenumbernamenumber: "emergencyCombined",
+    punesincedate: "puneSinceDate",
+    sincewhenhaveyoubeeninpune: "puneSinceDate",
+    puneaiawmannasincewhenhaveyoubeeninpune: "puneSinceDate",
+    puneaiawmannasincewhenhaveyoubeenpuneddmmyyyy: "puneSinceDate",
+    pmcfprogramroles: "pmcfProgramRoles",
+    pmcfroles: "pmcfProgramRoles",
+    pmcfprogramroleother: "pmcfProgramRoleOther",
+    skills: "pmcfProgramRoles",
+    pmcfprogramaichanvochantheihturselectitemsyoucanperform: "pmcfProgramRoles",
+    pmcfprogramaichanvochantheihtturselectitemsyoucanperform: "pmcfProgramRoles",
+    pmcfprogramaichanvochantheihtrselectitemsyoucanperform: "pmcfProgramRoles",
+    pmcfprogramaichanvochantheihtrselectitemsyoucanperformothers: "pmcfProgramRoles",
     password: "password",
     status: "status"
   };
 
   // Make `email` optional for CSV import; we'll auto-generate placeholders when missing
-  const requiredFields = ["name", "phone", "puneAddress", "mizoramAddress", "reason", "tunaStatus", "password"];
+  const requiredFields = ["name", "phone", "puneAddress", "mizoramAddress"];
+  const STANDARD_AWM_CHHAN_OPTIONS = ["Zirlai", "Hna", "Chhungkua"];
+  const KNOWN_PMFC_PROGRAM_ROLES = new Set([
+    "Ṭantu (Bible Reading & Prayer)",
+    "Receptionist/Ushering",
+    "Zai Hruai (Worship Lead)",
+    "Zai (Singing)",
+    "Hla Hril",
+    "Guitarist",
+    "Bassist",
+    "Keyboardist",
+    "Drummer",
+    "Khuangpu"
+  ]);
 
   const displayImportFeedback = (message, success = true) => {
     if (!importFeedback) return;
@@ -103,12 +222,115 @@ document.addEventListener("DOMContentLoaded", () => {
     importFeedback.style.color = success ? "#0f172a" : "#b91c1c";
   };
 
-  const parseCsvText = (text) => {
-    const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-    if (!lines.length) return { error: "CSV is empty" };
+  const canonicalizeAwmChhan = (value) => {
+    const raw = String(value || "").trim();
+    const normalized = raw.toLowerCase();
 
-    const rawHeaders = lines.shift().split(",").map(h => h.trim());
-    const headerCells = rawHeaders.map((cell) => {
+    if (["zirlai", "zirlai (studies)"].includes(normalized)) return "Zirlai";
+    if (["hna", "hna (employment)", "hnathawk", "hnathawk (employment)"].includes(normalized)) return "Hna";
+    if (["chhungkua", "chhungkua (family)", "family"].includes(normalized)) return "Chhungkua";
+    if (normalized === "others") return "Others";
+
+    return raw;
+  };
+
+  const normalizeAwmChhan = (value) => canonicalizeAwmChhan(value).toLowerCase();
+
+  const parseAwmChhanValues = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return [];
+
+    return raw
+      .split(",")
+      .map((part) => canonicalizeAwmChhan(part))
+      .filter(Boolean);
+  };
+
+  const stringifyAwmChhanValues = (value) => {
+    const parsedValues = parseAwmChhanValues(value);
+    return parsedValues.join(", ");
+  };
+
+  const isStandardAwmChhan = (value) =>
+    parseAwmChhanValues(value).some((item) => STANDARD_AWM_CHHAN_OPTIONS.includes(item));
+
+  const hasOnlyStandardAwmChhan = (value) => {
+    const parsedValues = parseAwmChhanValues(value);
+    return parsedValues.length > 0
+      && parsedValues.every((item) => STANDARD_AWM_CHHAN_OPTIONS.includes(item));
+  };
+
+  const hasMatchingAwmChhan = (value, expected) => {
+    const canonicalExpected = canonicalizeAwmChhan(expected);
+    return parseAwmChhanValues(value).includes(canonicalExpected);
+  };
+
+  const hasOtherAwmChhan = (value) => {
+    const parsedValues = parseAwmChhanValues(value);
+    return parsedValues.some((item) => item && !STANDARD_AWM_CHHAN_OPTIONS.includes(item));
+  };
+
+  const parseCsvRows = (text, delimiter = ",") => {
+    const rows = [];
+    let row = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index];
+      const next = text[index + 1];
+
+      if (char === '"') {
+        if (inQuotes && next === '"') {
+          current += '"';
+          index += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+        continue;
+      }
+
+      if (char === delimiter && !inQuotes) {
+        row.push(current.trim());
+        current = "";
+        continue;
+      }
+
+      if ((char === "\n" || char === "\r") && !inQuotes) {
+        if (char === "\r" && next === "\n") {
+          index += 1;
+        }
+        row.push(current.trim());
+        current = "";
+        if (row.some((cell) => cell !== "")) {
+          rows.push(row);
+        }
+        row = [];
+        continue;
+      }
+
+      current += char;
+    }
+
+    if (current.length || row.length) {
+      row.push(current.trim());
+      if (row.some((cell) => cell !== "")) {
+        rows.push(row);
+      }
+    }
+
+    return rows;
+  };
+
+  const parseCsvText = (text) => {
+    const sanitizedText = String(text || "").replace(/^\uFEFF/, "");
+    const commaRows = parseCsvRows(sanitizedText, ",");
+    if (!commaRows.length) return { error: "CSV is empty" };
+
+    const delimiter = commaRows[0].length === 1 && String(commaRows[0][0] || "").includes(";") ? ";" : ",";
+    const rows = delimiter === ";" ? parseCsvRows(sanitizedText, ";") : commaRows;
+    const normalizedHeaders = rows.shift() || [];
+    const headerCells = normalizedHeaders.map((cell) => {
       const key = normalizeHeader(cell);
       return headerMap[key] || null;
     });
@@ -118,17 +340,105 @@ document.addEventListener("DOMContentLoaded", () => {
       return { error: `CSV header must include: ${requiredFields.join(", ")}.` };
     }
 
-    const payloads = lines.map((line) => {
-      const values = line.split(",").map((value) => value.trim());
+    const payloads = rows.map((values) => {
       const record = {};
       headerCells.forEach((key, idx) => {
         if (!key) return; // skip unknown columns
-        record[key] = values[idx] || "";
+        record[key] = String(values[idx] || "").trim();
       });
       return record;
-    });
+    }).filter((record) => Object.values(record).some(Boolean));
 
     return { payloads };
+  };
+
+  const parseEmergencyContact = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return {};
+
+    const match = raw.match(/(\+?\d[\d\s()/.-]{5,}\d)/);
+    if (!match) {
+      return { emergencyContactName: undefined, emergencyContactNumber: raw };
+    }
+
+    const emergencyContactNumber = match[1].replace(/\s+/g, " ").trim();
+    const emergencyContactName = raw
+      .replace(match[1], " ")
+      .replace(/[@()\-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim() || undefined;
+
+    return { emergencyContactName, emergencyContactNumber };
+  };
+
+  const buildReasonFromRecord = (record) => {
+    const reasonValue = String(record.reason || "").trim();
+    const otherReasonValue = String(record.otherReason || "").trim();
+    if (!reasonValue) return otherReasonValue;
+    if (reasonValue.toLowerCase() === "others") return otherReasonValue || reasonValue;
+    return stringifyAwmChhanValues(reasonValue) || canonicalizeAwmChhan(reasonValue);
+  };
+
+  const serializeAwmChhanForExport = (member) => {
+    const reasonValue = String(member.awmChhan || "").trim();
+    if (!reasonValue) {
+      return { awmChhan: "", otherReason: "" };
+    }
+
+    if (hasOnlyStandardAwmChhan(reasonValue)) {
+      return { awmChhan: stringifyAwmChhanValues(reasonValue), otherReason: "" };
+    }
+
+    return { awmChhan: "Others", otherReason: reasonValue };
+  };
+
+  const splitProgramRoles = (roles) => {
+    const standardRoles = [];
+    const otherRoles = [];
+
+    roles.forEach((role) => {
+      const trimmedRole = String(role || "").trim();
+      if (!trimmedRole || trimmedRole.toLowerCase() === "others") return;
+      if (KNOWN_PMFC_PROGRAM_ROLES.has(trimmedRole)) {
+        standardRoles.push(trimmedRole);
+      } else {
+        otherRoles.push(trimmedRole);
+      }
+    });
+
+    return {
+      standardRoles: [...new Set(standardRoles)],
+      otherRoles: [...new Set(otherRoles)]
+    };
+  };
+
+  const buildProgramRolesFromRecord = (record) => {
+    const rawRoles = String(record.pmcfProgramRoles || "")
+      .split(/\||,/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const otherRole = String(record.pmcfProgramRoleOther || "").trim();
+
+    if (otherRole) {
+      rawRoles.push(otherRole);
+    }
+
+    const { standardRoles, otherRoles } = splitProgramRoles(rawRoles);
+
+    return [...standardRoles, ...otherRoles];
+  };
+
+  const serializeProgramRolesForExport = (member) => {
+    const allRoles = Array.isArray(member.pmcfProgramRoles)
+      ? member.pmcfProgramRoles.map((role) => String(role || "").trim()).filter(Boolean)
+      : [];
+    const { standardRoles, otherRoles } = splitProgramRoles(allRoles);
+    const exportRoles = otherRoles.length ? [...standardRoles, "Others"] : standardRoles;
+
+    return {
+      pmcfProgramRoles: exportRoles.join("|"),
+      pmcfProgramRoleOther: otherRoles.join(" | ")
+    };
   };
 
   const handleImportCsvFile = async (file) => {
@@ -136,6 +446,18 @@ document.addEventListener("DOMContentLoaded", () => {
       displayImportFeedback("Select a CSV file before importing.", false);
       return;
     }
+
+    const fileName = String(file.name || "").toLowerCase();
+    if (fileName.endsWith(".xlsx") || fileName.endsWith(".xls")) {
+      displayImportFeedback("This file is an Excel workbook, not a CSV. Please open it in Excel or Google Sheets and export/download it as CSV before importing.", false);
+      return;
+    }
+
+    if (!fileName.endsWith(".csv")) {
+      displayImportFeedback("Unsupported file type. Please import a .csv file.", false);
+      return;
+    }
+
     try {
       const text = await file.text();
       const parsed = parseCsvText(text);
@@ -150,21 +472,34 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const [index, record] of parsed.payloads.entries()) {
         // If email is missing, generate a unique placeholder so the server (which requires email) accepts the record.
         const genEmail = (recIdx) => `imported-${Date.now()}-${recIdx}@pmcf.local`;
+        const finalReason = buildReasonFromRecord(record);
         const payload = {
           name: record.name,
           email: record.email || genEmail(index),
           phone: record.phone,
           puneAddress: record.puneAddress,
           mizoramAddress: record.mizoramAddress,
-          reason: record.reason,
-          // allow tunaStatus to be blank; server can accept empty string
-          tunaStatus: (record.tunaStatus || ""),
+          reason: finalReason,
+          tunaStatus: canonicalizeTunaStatus(record.tunaStatus || "Awm mek(Present)"),
           // default password for imports if not provided
           password: record.password && record.password.trim() ? record.password : "pmcf@123",
           dateOfBirth: record.dateOfBirth || undefined,
           parentName: record.parentName || undefined,
-          parentContact: record.parentContact || undefined
+          parentContact: record.parentContact || undefined,
+          emergencyContactName: record.emergencyContactName || parseEmergencyContact(record.emergencyCombined).emergencyContactName,
+          emergencyContactNumber: record.emergencyContactNumber || parseEmergencyContact(record.emergencyCombined).emergencyContactNumber,
+          puneSinceDate: record.puneSinceDate || undefined,
+          pmcfProgramRoles: buildProgramRolesFromRecord(record)
         };
+
+        if (!payload.reason) {
+          failures.push(`Row ${index + 2}: missing awmChhan/reason`);
+          continue;
+        }
+
+        if (!payload.pmcfProgramRoles.length) {
+          payload.pmcfProgramRoles = ["Not specified"];
+        }
 
         try {
           const res = await fetch("/api/auth/register", {
@@ -176,14 +511,6 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!res.ok) {
             failures.push(`Row ${index + 2}: ${data.msg || "Failed to register"}`);
             continue;
-          }
-
-          if (record.status?.toLowerCase() === "inactive") {
-            await fetch("/api/member/profile", {
-              method: "PUT",
-              headers: authHeaders(true),
-              body: JSON.stringify({ email: payload.email, status: "inactive" })
-            });
           }
 
           success += 1;
@@ -213,32 +540,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const columns = [
       "name",
       "phone",
-      "puneAddress",
-      "mizoramAddress",
-      "reason", // awmChhan
-      "tunaStatus",
-      "password",
-      "dateOfBirth",
+      "dob",
       "parentName",
       "parentContact",
+      "emergencyContactName",
+      "emergencyContactNumber",
+      "puneAddress",
+      "mizoramAddress",
+      "puneSinceDate",
+      "awmChhan",
+      "otherReason",
+      "pmcfProgramRoles",
+      "pmcfProgramRoleOther",
       "email",
-      "status"
+      "password",
+      "tunaStatus"
     ];
 
     const header = columns.join(",");
     const example = [
       "Jane Example",
       "9999999999",
-      "123 Pune St",
-      "456 Mizoram Rd",
-      "Zirlai",
-      "Awm mek",
-      "pmcf@123",
       "2000-01-01",
       "Parent Example",
       "8888888888",
+      "Emergency Example",
+      "9777777777",
+      "123 Pune St",
+      "456 Mizoram Rd",
+      "2022-06-01",
+      "Zirlai",
+      "",
+      "Ṭantu (Bible Reading & Prayer)|Guitarist|Others",
+      "Violinist",
       "jane@example.com",
-      "active"
+      "pmcf@123",
+      "Awm mek(Present)"
     ].map(escapeCsvValue).join(",");
 
     const csv = [header, example].join("\n");
@@ -258,13 +595,37 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const columns = ["name","email","phone","dateOfBirth","parentName","parentContact","puneAddress","mizoramAddress","reason","tunaStatus","status"];
+    const columns = [
+      "name",
+      "email",
+      "phone",
+      "dob",
+      "parentName",
+      "parentContact",
+      "emergencyContactName",
+      "emergencyContactNumber",
+      "puneAddress",
+      "mizoramAddress",
+      "puneSinceDate",
+      "awmChhan",
+      "otherReason",
+      "pmcfProgramRoles",
+      "pmcfProgramRoleOther",
+      "tunaStatus"
+    ];
     const header = columns.join(",");
     const rows = members.map((member) =>
       columns
         .map((col) => {
-          if (col === "reason") return escapeCsvValue(member.awmChhan);
-          if (col === "dateOfBirth") return member.dateOfBirth ? new Date(member.dateOfBirth).toISOString().slice(0,10) : "";
+          const exportedRoles = serializeProgramRolesForExport(member);
+          const exportedReason = serializeAwmChhanForExport(member);
+          if (col === "awmChhan") return escapeCsvValue(exportedReason.awmChhan);
+          if (col === "otherReason") return escapeCsvValue(exportedReason.otherReason);
+          if (col === "dob") return member.dateOfBirth ? new Date(member.dateOfBirth).toISOString().slice(0,10) : "";
+          if (col === "puneSinceDate") return member.puneSinceDate ? new Date(member.puneSinceDate).toISOString().slice(0,10) : "";
+          if (col === "pmcfProgramRoles") return escapeCsvValue(exportedRoles.pmcfProgramRoles);
+          if (col === "pmcfProgramRoleOther") return escapeCsvValue(exportedRoles.pmcfProgramRoleOther);
+          if (col === "tunaStatus") return escapeCsvValue(canonicalizeTunaStatus(member.tunaStatus || "Awm mek(Present)"));
           return escapeCsvValue(member[col]);
         })
         .join(",")
@@ -284,6 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const renderEmpty = (message) => {
     membersBody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:#64748b;">${message}</td></tr>`;
+    updateStats();
     if (tableNote) tableNote.textContent = message;
     if (paginationLabel) paginationLabel.textContent = "No entries";
     if (prevPageBtn) prevPageBtn.disabled = true;
@@ -293,16 +655,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const filteredMembers = () => {
     const term = (memberSearch?.value || "").trim().toLowerCase();
-    const statusVal = statusFilter?.value || "";
+    const awmChhanVal = (awmChhanFilter?.value || "").trim().toLowerCase();
+    const tunaStatusVal = normalizeTunaStatus(tunaStatusFilter?.value || "");
 
     const filtered = members.filter((m) => {
       const matchesTerm = !term
-        || (m.name && m.name.toLowerCase().includes(term))
-        || (m.email && m.email.toLowerCase().includes(term))
-        || (m.phone && m.phone.toLowerCase().includes(term));
+        || (m.name && m.name.toLowerCase().includes(term));
 
-      const matchesStatus = !statusVal || statusText(m.status) === statusVal;
-      return matchesTerm && matchesStatus;
+      const reasonValue = String(m.awmChhan || "").trim();
+      const matchesAwmChhan = !awmChhanVal
+        || (awmChhanVal === "others"
+          ? hasOtherAwmChhan(reasonValue)
+          : hasMatchingAwmChhan(reasonValue, awmChhanVal));
+      const matchesTunaStatus = !tunaStatusVal
+        || normalizeTunaStatus(m.tunaStatus) === tunaStatusVal;
+      return matchesTerm && matchesAwmChhan && matchesTunaStatus;
     });
 
     const sortKey = getSortValue();
@@ -326,7 +693,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Make table columns draggable (reorderable)
   const makeColumnsDraggable = () => {
-    const table = document.querySelector(".table-scroll table");
+    const table = document.querySelector(".members-table");
     if (!table) return;
     const thead = table.querySelector("thead");
     const tbody = table.querySelector("tbody");
@@ -408,6 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     membersBody.innerHTML = "";
 
+
     limited.forEach((m, idx) => {
       const tr = document.createElement("tr");
 
@@ -418,10 +786,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const nameCell = document.createElement("td");
       nameCell.textContent = m.name || "-";
       tr.appendChild(nameCell);
-
-      const emailCell = document.createElement("td");
-      emailCell.textContent = m.email || "-";
-      tr.appendChild(emailCell);
 
       const phoneCell = document.createElement("td");
       phoneCell.textContent = m.phone || "-";
@@ -451,36 +815,35 @@ document.addEventListener("DOMContentLoaded", () => {
       awmCell.textContent = m.awmChhan || "-";
       tr.appendChild(awmCell);
 
+      const rolesCell = document.createElement("td");
+      rolesCell.textContent = Array.isArray(m.pmcfProgramRoles) && m.pmcfProgramRoles.length
+        ? m.pmcfProgramRoles.join(", ")
+        : "-";
+      tr.appendChild(rolesCell);
+
       const tunaCell = document.createElement("td");
-      tunaCell.textContent = m.tunaStatus || "-";
+      tunaCell.textContent = canonicalizeTunaStatus(m.tunaStatus);
       tr.appendChild(tunaCell);
 
-
-      const statusCell = document.createElement("td");
-      const pill = document.createElement("span");
-      const st = statusText(m.status);
-      pill.className = `status-pill ${st === "inactive" ? "danger" : "success"}`;
-      pill.textContent = st === "inactive" ? "Inactive" : "Active";
-      statusCell.appendChild(pill);
-      tr.appendChild(statusCell);
-
+      // Only render action cell if user has permission
+      if (canEditMembers) {
       const actionCell = document.createElement("td");
+      actionCell.className = "action-cell";
       const editBtn = document.createElement("button");
       editBtn.className = "table-btn-edit";
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => openEditModal(m.email));
-
       const deleteBtn = document.createElement("button");
       deleteBtn.className = "table-btn-danger";
       deleteBtn.textContent = "Delete";
       deleteBtn.addEventListener("click", () => deleteMember(m.email));
-
       actionCell.appendChild(editBtn);
       actionCell.appendChild(deleteBtn);
       tr.appendChild(actionCell);
+      }
 
       // add data-labels for responsive stacking
-      const headers = ["#","Name","Email","Phone","DOB","Parent Name","Parent Contact","Pune Address","Permanent Address","Awm Chhan","Tuna Status","Status","Action"];
+      const headers = ["#","Name","Phone","DOB","Parent Name","Parent Contact","Pune Address","Permanent Address","Awm Chhan","PMCF program-a i chanvo chan theih tur (Select items you can perform)","Tuna Status","Action"];
       Array.from(tr.children).forEach((cell, i) => {
         cell.setAttribute('data-label', headers[i] || '');
       });
@@ -506,6 +869,7 @@ document.addEventListener("DOMContentLoaded", () => {
       members = Array.isArray(data)
         ? data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
         : [];
+      syncAwmChhanFilterOptions();
       updateStats();
       renderTable();
     } catch (err) {
@@ -522,6 +886,43 @@ document.addEventListener("DOMContentLoaded", () => {
     return selectEl.value;
   };
 
+  const setEditProgramRoles = (roles) => {
+    const normalizedRoles = Array.isArray(roles) ? roles : [];
+    const { standardRoles, otherRoles } = splitProgramRoles(normalizedRoles);
+
+    document.querySelectorAll('input[name="editPmcfProgramRoles"]').forEach((input) => {
+      if (input.value === "__other__") {
+        input.checked = otherRoles.length > 0;
+      } else {
+        input.checked = standardRoles.includes(input.value);
+      }
+    });
+
+    if (editPmcfProgramRoleOther) {
+      editPmcfProgramRoleOther.value = otherRoles.join(", ");
+      editPmcfProgramRoleOther.classList.toggle("hidden", !otherRoles.length);
+    }
+    if (editPmcfProgramRoleOtherField) {
+      editPmcfProgramRoleOtherField.classList.toggle("hidden", !otherRoles.length);
+    }
+  };
+
+  const getEditProgramRoles = () => {
+    const selectedRoles = Array.from(document.querySelectorAll('input[name="editPmcfProgramRoles"]:checked'))
+      .map((input) => input.value)
+      .filter((value) => value !== "__other__");
+
+    if (editPmcfProgramRoleOtherToggle?.checked) {
+      const otherRoles = String(editPmcfProgramRoleOther?.value || "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      selectedRoles.push(...otherRoles);
+    }
+
+    return selectedRoles;
+  };
+
   const openEditModal = (email) => {
     const current = members.find((m) => m.email === email);
     if (!current) {
@@ -535,21 +936,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (editDob) editDob.value = current.dateOfBirth ? new Date(current.dateOfBirth).toISOString().slice(0,10) : "";
     if (editParentName) editParentName.value = current.parentName || "";
     if (editParentContact) editParentContact.value = current.parentContact || "";
+    if (editEmergencyContactName) editEmergencyContactName.value = current.emergencyContactName || "";
+    if (editEmergencyContactNumber) editEmergencyContactNumber.value = current.emergencyContactNumber || "";
     editPune.value = current.puneAddress || "";
     editMizoram.value = current.mizoramAddress || "";
-    editTuna.value = current.tunaStatus || "Awm mek";
-    const reason = current.awmChhan || "";
-    const standardReasons = ["Zirlai", "Hnathawk"];
-    if (standardReasons.includes(reason)) {
-      editAwm.value = reason;
+    if (editPuneSinceDate) editPuneSinceDate.value = current.puneSinceDate ? new Date(current.puneSinceDate).toISOString().slice(0,10) : "";
+    editTuna.value = canonicalizeTunaStatus(current.tunaStatus);
+    setEditProgramRoles(current.pmcfProgramRoles);
+    const reason = String(current.awmChhan || "").trim();
+    const parsedReasons = parseAwmChhanValues(reason);
+    if (hasOnlyStandardAwmChhan(reason) && parsedReasons.length === 1) {
+      editAwm.value = parsedReasons[0];
       editAwmOther.value = "";
       editAwmOther.classList.add("hidden");
+      if (editAwmOtherField) editAwmOtherField.classList.add("hidden");
     } else {
       editAwm.value = "Others";
-      editAwmOther.value = reason;
+      editAwmOther.value = stringifyAwmChhanValues(reason) || reason;
       editAwmOther.classList.remove("hidden");
+      if (editAwmOtherField) editAwmOtherField.classList.remove("hidden");
     }
-    editStatus.value = statusText(current.status) === "inactive" ? "inactive" : "active";
+    if (editPassword) editPassword.value = "";
 
     modal.classList.remove("hidden");
     modal.setAttribute("aria-hidden", "false");
@@ -563,18 +970,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveEdit = async () => {
     if (!editingEmail) return;
+    const newPassword = editPassword?.value?.trim();
+    const trimmedName = editName.value.trim();
+    const trimmedPhone = editPhone.value.trim();
+    const trimmedPune = editPune.value.trim();
+    const trimmedMizoram = editMizoram.value.trim();
+    const finalAwmChhan = awmValue(editAwm, editAwmOther);
     const payload = {
       email: editingEmail,
-      name: editName.value.trim(),
-      phone: editPhone.value.trim(),
-      puneAddress: editPune.value.trim(),
-      mizoramAddress: editMizoram.value.trim(),
-      dateOfBirth: editDob?.value || undefined,
-      parentName: editParentName?.value || undefined,
-      parentContact: editParentContact?.value || undefined,
-      awmChhan: awmValue(editAwm, editAwmOther),
-      tunaStatus: editTuna.value,
-      status: editStatus.value
+      name: trimmedName,
+      phone: trimmedPhone,
+      puneAddress: trimmedPune,
+      mizoramAddress: trimmedMizoram,
+      dateOfBirth: editDob?.value || null,
+      parentName: editParentName?.value?.trim() || null,
+      parentContact: editParentContact?.value?.trim() || null,
+      emergencyContactName: editEmergencyContactName?.value?.trim() || null,
+      emergencyContactNumber: editEmergencyContactNumber?.value?.trim() || null,
+      puneSinceDate: editPuneSinceDate?.value || null,
+      awmChhan: finalAwmChhan,
+      pmcfProgramRoles: getEditProgramRoles(),
+      tunaStatus: editTuna.value
     };
 
     if (!payload.name || !payload.phone || !payload.puneAddress || !payload.mizoramAddress || !payload.awmChhan || !payload.tunaStatus) {
@@ -593,6 +1009,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!res.ok) {
         alert(data.msg || "Update failed");
         return;
+      }
+
+      if (newPassword) {
+        const resPwd = await fetch("/api/member/reset-password", {
+          method: "PUT",
+          headers: authHeaders(true),
+          body: JSON.stringify({ email: editingEmail, password: newPassword })
+        });
+        const dataPwd = await resPwd.json();
+        if (!resPwd.ok) {
+          alert(dataPwd.msg || "Password reset failed");
+          return;
+        }
       }
 
       closeModal();
@@ -626,9 +1055,20 @@ document.addEventListener("DOMContentLoaded", () => {
     editAwm.addEventListener("change", () => {
       if (editAwm.value === "Others") {
         editAwmOther.classList.remove("hidden");
+        if (editAwmOtherField) editAwmOtherField.classList.remove("hidden");
       } else {
         editAwmOther.classList.add("hidden");
+        if (editAwmOtherField) editAwmOtherField.classList.add("hidden");
       }
+    });
+  }
+
+  if (editPmcfProgramRoleOtherToggle && editPmcfProgramRoleOther) {
+    editPmcfProgramRoleOtherToggle.addEventListener("change", () => {
+      const showOther = editPmcfProgramRoleOtherToggle.checked;
+      editPmcfProgramRoleOther.classList.toggle("hidden", !showOther);
+      if (editPmcfProgramRoleOtherField) editPmcfProgramRoleOtherField.classList.toggle("hidden", !showOther);
+      if (!showOther) editPmcfProgramRoleOther.value = "";
     });
   }
 
@@ -636,7 +1076,11 @@ document.addEventListener("DOMContentLoaded", () => {
     currentPage = 1;
     debouncedRender();
   });
-  if (statusFilter) statusFilter.addEventListener("change", () => {
+  if (awmChhanFilter) awmChhanFilter.addEventListener("change", () => {
+    currentPage = 1;
+    renderTable();
+  });
+  if (tunaStatusFilter) tunaStatusFilter.addEventListener("change", () => {
     currentPage = 1;
     renderTable();
   });
@@ -679,24 +1123,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // Debounced render helper
   const debouncedRender = debounce(renderTable, 200);
 
-  // Create a clear button for search field for nicer UX
-  if (memberSearch) {
-    const clearBtn = document.createElement("button");
-    clearBtn.type = "button";
-    clearBtn.className = "search-clear-btn";
-    clearBtn.textContent = "✕";
-    clearBtn.style.marginLeft = "6px";
-    clearBtn.addEventListener("click", () => {
-      memberSearch.value = "";
-      currentPage = 1;
-      renderTable();
-      memberSearch.focus();
-    });
-    memberSearch.insertAdjacentElement("afterend", clearBtn);
-  }
+  const removeActionColumnIfForbidden = () => {
+    if (canEditMembers) return;
+    document.querySelectorAll('th[data-permission="Members"]').forEach((th) => th.remove());
+  };
 
   // initial fetch and enable draggable columns after render
   const boot = async () => {
+    removeActionColumnIfForbidden();
     await fetchMembers();
     makeColumnsDraggable();
   };

@@ -1,6 +1,32 @@
 const form = document.getElementById("registerForm");
 const awmChhanSelect = document.getElementById("awmChhan");
+const tunaStatusSelect = document.getElementById("tunaStatus");
+const otherReasonGroup = document.getElementById("otherReasonGroup");
+const otherReasonInput = document.getElementById("otherReason");
+const pmcfProgramRoleOtherToggle = document.getElementById("pmcfProgramRoleOtherToggle");
+const pmcfProgramRoleOtherGroup = document.getElementById("pmcfProgramRoleOtherGroup");
+const pmcfProgramRoleOtherInput = document.getElementById("pmcfProgramRoleOther");
 const submitBtn = form.querySelector("button[type=submit]");
+
+const toggleReasonField = () => {
+  const showOther = awmChhanSelect.value === "Others";
+  otherReasonGroup.style.display = showOther ? "block" : "none";
+  otherReasonInput.required = showOther;
+  if (!showOther) {
+    otherReasonInput.value = "";
+    otherReasonGroup.classList.remove("has-value");
+  }
+};
+
+const toggleProgramRoleOtherField = () => {
+  const showOther = pmcfProgramRoleOtherToggle.checked;
+  pmcfProgramRoleOtherGroup.style.display = showOther ? "block" : "none";
+  pmcfProgramRoleOtherInput.required = showOther;
+  if (!showOther) {
+    pmcfProgramRoleOtherInput.value = "";
+    pmcfProgramRoleOtherGroup.classList.remove("has-value");
+  }
+};
 
 // Toggle `.has-value` on input groups so labels float correctly (works for date/select)
 const attachValueListeners = () => {
@@ -18,7 +44,13 @@ const attachValueListeners = () => {
     // initialize
     toggle();
   });
+
+  toggleReasonField();
+  toggleProgramRoleOtherField();
 };
+
+awmChhanSelect.addEventListener("change", toggleReasonField);
+pmcfProgramRoleOtherToggle.addEventListener("change", toggleProgramRoleOtherField);
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', attachValueListeners);
@@ -48,6 +80,33 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  const finalReason = awmChhanSelect.value === "Others"
+    ? otherReasonInput.value.trim()
+    : awmChhanSelect.value;
+
+  if (!finalReason) {
+    alert("Please select your purpose of coming to Pune.");
+    return;
+  }
+
+  const selectedProgramRoles = Array.from(document.querySelectorAll('input[name="pmcfProgramRoles"]:checked'))
+    .map((input) => input.value)
+    .filter((value) => value !== "__other__");
+
+  if (pmcfProgramRoleOtherToggle.checked) {
+    const otherProgramRole = pmcfProgramRoleOtherInput.value.trim();
+    if (!otherProgramRole) {
+      alert("Please enter the other PMCF program role.");
+      return;
+    }
+    selectedProgramRoles.push(otherProgramRole);
+  }
+
+  if (!selectedProgramRoles.length) {
+    alert("Please select at least one PMCF program role.");
+    return;
+  }
+
   const payload = {
     name,
     phone: document.getElementById("phone").value.trim(),
@@ -57,8 +116,12 @@ form.addEventListener("submit", async (e) => {
     dateOfBirth: document.getElementById("dob").value,
     parentName: document.getElementById("parentName").value.trim(),
     parentContact: document.getElementById("parentContact").value.trim(),
-    reason: awmChhanSelect.value, // backend expects 'reason' mapped to awmChhan
-    tunaStatus: document.getElementById("tunaStatus").value,
+    emergencyContactName: document.getElementById("emergencyContactName").value.trim(),
+    emergencyContactNumber: document.getElementById("emergencyContactNumber").value.trim(),
+    puneSinceDate: document.getElementById("puneSinceDate").value,
+    reason: finalReason,
+    tunaStatus: tunaStatusSelect.value,
+    pmcfProgramRoles: selectedProgramRoles,
     password
   };
 

@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PMCF Admin – Hruaitute</title>
 
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/roles.css">
+  <link rel="stylesheet" href="css/hruaitute.css">
 </head>
 
-<body>
-<div class="admin-layout">
+<body class="roles-page hruaitute-page">
+<div class="admin-layout roles-layout">
 
   <aside class="sidebar">
     <div class="brand">
@@ -38,25 +39,43 @@
       </div>
       <div class="info" id="sharedYearNotice">Select a year to view archive.</div>
     </div>
+
   </aside>
 
   <main class="main">
-    <header class="topbar">
-      <div class="welcome">
-        <h2>Hruaitute</h2>
-        <span class="subtext">Manage hruaitute entries per selected year term.</span>
+    <div class="topbar-actions dashboard-actions roles-topbar">
+      <div class="topbar-left-actions">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <span class="icon" aria-hidden="true"></span>
+          Menu
+        </button>
       </div>
-      <button class="logout">Logout</button>
+      <div class="topbar-right-actions">
+        <button class="logout">Logout</button>
+      </div>
+    </div>
+
+    <header class="topbar roles-header hruaitute-header">
+      <div class="welcome">
+        <h2 id="hruaituteTitle">Hruaitute</h2>
+        <span class="subtext">Show office bearers and executive committee members from the users created in Roles for the selected year.</span>
+        <span class="subtext">Drag each member to arrange their position inside each section.</span>
+      </div>
+      <div class="hruaitute-stats" id="hruaituteStats"></div>
     </header>
 
-    <section class="panel">
-      <h3>Hruaitute Archive</h3>
-      <span class="subtext" id="hruaituteTermLabel">Select a term to view archive.</span>
-      <div id="hruaituteGrid" class="hruaitute-grid"></div>
+    <section class="panel roles-panel hruaitute-panel">
+      <div id="hruaituteGrid" class="hruaitute-sections"></div>
     </section>
+
+    <div class="hruaitute-remove-zone" id="hruaituteRemoveZone" aria-label="Remove member from hruaitute">
+      <strong>Drag Here To Remove</strong>
+      <span>Drop a member here to clear their Hruaitute group.</span>
+    </div>
   </main>
 </div>
 
+<script src="js/sidebar-toggle.js"></script>
 <script src="js/year-term-shared.js"></script>
 <script src="js/hruaitute.js"></script>
 <script src="js/auth-check.js"></script>

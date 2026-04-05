@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hruaitute | PMCF</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hruaitute.css">
+</head>
+<body class="public-hruaitute-page">
+
+<header class="navbar">
+  <div class="logo">
+    <img src="assets/logo.png" alt="PMCF Logo">
+    <span>Pune Mizo Christian Fellowship</span>
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="memberlist.html">Member List</a>
+    <a href="aboutus.html">About Us</a>
+    <a class="active" href="hruaitute.html">Hruaitute</a>
+    <a href="activities.html">Activities</a>
+    <a href="calendar.html">Calendar</a>
+  </nav>
+  <div id="authArea"></div>
+</header>
+
+<main class="hruaitute-public-shell">
+  <section class="hruaitute-public-hero">
+    <div class="hruaitute-public-header-row">
+      <div class="hruaitute-public-copy">
+        <p class="hruaitute-public-kicker">PMCF Leadership</p>
+        <h1 id="hruaituteTitle">Hruaitute</h1>
+      </div>
+      <label class="hruaitute-year-picker" for="hruaituteYearSelect">
+        <span>Year</span>
+        <select id="hruaituteYearSelect" aria-label="Select Hruaitute year"></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="hruaitute-public-panel">
+    <div id="hruaituteGrid" class="hruaitute-sections"></div>
+  </section>
+</main>
+
+<script src="js/nav-toggle.js"></script>
+<script src="js/index.js"></script>
+<script src="js/hruaitute.js"></script>
+</body>
+</html>

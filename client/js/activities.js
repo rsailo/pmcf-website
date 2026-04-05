@@ -13,6 +13,10 @@ function formatActivityDate(dateStr) {
   return `${ordinal} ${month}, ${d.getFullYear()}`;
 }
 
+function encodeAttr(value) {
+  return encodeURIComponent(String(value || ""));
+}
+
 async function fetchActivitiesFromApi() {
   const endpoints = ["/api/admin/activities", "http://localhost:5000/api/admin/activities"];
   for (const url of endpoints) {
@@ -29,7 +33,8 @@ async function fetchActivitiesFromApi() {
 }
 
 function createActivityCard(a, index) {
-  const img = a.image && a.image.url ? `<img src="${a.image.url}" alt="${a.title}" />` : "";
+  const imageUrl = a.image && a.image.url ? a.image.url : "/assets/logo.png";
+  const img = `<img src="${imageUrl}" alt="${a.title || 'Untitled'}" />`;
   const excerpt = a.story ? (a.story.length > 180 ? `${a.story.slice(0, 180)}...` : a.story) : "";
   const dateText = formatActivityDate(getActivityDateValue(a));
   const badge = index === 0 ? '<span class="activity-badge">Latest</span>' : "";
@@ -51,13 +56,13 @@ function createActivityCard(a, index) {
           <span class="activity-date">${dateText}</span>
         </div>
         <p>${excerpt}</p>
-        <a href="#" class="read-more" data-title="${a.title || ""}" data-story="${(a.story || "").replace(/"/g, "&quot;")}">Read More →</a>
+        <a href="#" class="read-more" data-title="${encodeAttr(a.title || "")}" data-story="${encodeAttr(a.story || "")}" data-image="${encodeAttr(imageUrl)}" data-date="${encodeAttr(dateText)}">Read More →</a>
       </div>
     </article>
   `;
 }
 
-function showActivityModal(title, story) {
+function showActivityModal(title, story, imageUrl = "", dateText = "") {
   let modal = document.getElementById("activityModal");
   if (!modal) {
     modal = document.createElement("div");
@@ -70,13 +75,64 @@ function showActivityModal(title, story) {
     <div class="modal-content">
       <button class="modal-close" onclick="document.getElementById('activityModal').style.display='none'">&times;</button>
       <h2>${title}</h2>
-      <p>${story}</p>
+      <div class="activity-meta-row modal-activity-meta-row">
+        <img src="/assets/logo.png" alt="PMCF" class="date-logo">
+        <b class="activity-author">Admin</b>
+        <span class="activity-date">${dateText}</span>
+      </div>
+      <div class="activity-list-image inline-activity-image modal-inline-activity-image">
+        <img src="${imageUrl || '/assets/logo.png'}" alt="${title}">
+      </div>
+      <div class="modal-activity-story"></div>
     </div>
   `;
+  modal.querySelector('.modal-activity-story').textContent = story;
   modal.style.display = "flex";
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.style.display = "none";
   });
+}
+
+function getCreatedYears() {
+  try {
+    const savedYears = JSON.parse(localStorage.getItem("entriedYears") || "[]");
+    return Array.isArray(savedYears)
+      ? savedYears.map((year) => String(year || "").trim()).filter(Boolean)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchCreatedYearsFromApi() {
+  const endpoints = ["/api/admin/activity-years", "http://localhost:5000/api/admin/activity-years"];
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data.years)) return data.years.map((year) => String(year || "").trim()).filter(Boolean);
+    } catch (err) {
+      // Try next endpoint
+    }
+  }
+  return [];
+}
+
+async function fetchPublicDefaultYear() {
+  const endpoints = ["/api/admin/public-default-year", "http://localhost:5000/api/admin/public-default-year"];
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 204) return "";
+      if (!res.ok) continue;
+      const data = await res.json();
+      return data.year ? String(data.year).trim() : "";
+    } catch (err) {
+      // Try next endpoint
+    }
+  }
+  return "";
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -88,18 +144,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     let activities = await fetchActivitiesFromApi();
     activities.sort((a, b) => new Date(getActivityDateValue(b)) - new Date(getActivityDateValue(a)));
+    const serverYears = await fetchCreatedYearsFromApi();
+    const localYears = getCreatedYears();
+    const defaultYear = (await fetchPublicDefaultYear()) || localStorage.getItem("defaultYear") || "";
 
-    const years = [...new Set(
-      activities
-        .map((a) => (a.year ? String(a.year) : ""))
-        .filter(Boolean)
-    )].sort((a, b) => Number(b) - Number(a));
+    const activityYears = activities
+      .map((a) => (a.year ? String(a.year) : ""))
+      .filter(Boolean);
+    const createdYears = [...new Set([...serverYears, ...localYears])];
+
+    const years = [...new Set([...activityYears, ...createdYears, defaultYear].filter(Boolean))].sort((a, b) => {
+      if (defaultYear) {
+        if (a === defaultYear) return -1;
+        if (b === defaultYear) return 1;
+      }
+      return Number(b) - Number(a);
+    });
 
     yearFilter.innerHTML =
       '<option value="all">All Years</option>' +
       years.map((y) => `<option value="${y}">${y}-${Number(y) + 1}</option>`).join("");
 
-    const defaultYear = localStorage.getItem("defaultYear");
     if (defaultYear && years.includes(defaultYear)) {
       yearFilter.value = defaultYear;
     }
@@ -107,7 +172,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     function render() {
       const selectedYear = yearFilter.value;
       const filtered = selectedYear === "all"
-        ? activities
+        ? [...activities].sort((a, b) => {
+            if (defaultYear) {
+              const aIsDefault = String(a.year || "") === defaultYear;
+              const bIsDefault = String(b.year || "") === defaultYear;
+              if (aIsDefault !== bIsDefault) return aIsDefault ? -1 : 1;
+            }
+            return new Date(getActivityDateValue(b)) - new Date(getActivityDateValue(a));
+          })
         : activities.filter((a) => String(a.year || "") === selectedYear);
 
       countText.textContent = `${filtered.length} activities`;
@@ -121,7 +193,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.querySelectorAll(".read-more").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
-          showActivityModal(btn.dataset.title || "", btn.dataset.story || "");
+          showActivityModal(
+            decodeURIComponent(btn.dataset.title || ""),
+            decodeURIComponent(btn.dataset.story || ""),
+            decodeURIComponent(btn.dataset.image || ""),
+            decodeURIComponent(btn.dataset.date || "")
+          );
         });
       });
     }

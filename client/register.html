@@ -24,29 +24,39 @@
 
     <form id="registerForm">
 
-      <div class="input-group">
+      <div class="input-group" style="margin-top: 24px;">
         <input type="text" id="name" required />
-        <label>Full Name</label>
+        <label>Hmingpum (Full Name)</label>
       </div>
 
       <div class="input-group">
         <input type="tel" id="phone" required />
-        <label>Phone Number</label>
+        <label>Phone Number (Mobile)</label>
       </div>
 
       <div class="input-group">
         <input type="date" id="dob" required />
-        <label>Date of Birth</label>
+        <label>Pianni (DOB)</label>
       </div>
 
       <div class="input-group">
         <input type="text" id="parentName" required />
-        <label>Parent's Name</label>
+        <label>Nu/Pa Hming (Parent's Name)</label>
       </div>
 
       <div class="input-group">
         <input type="tel" id="parentContact" required />
-        <label>Parent's Contact Number</label>
+        <label>Nu/Pa Phone Number (Parent's Contact Number)</label>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="emergencyContactName" required />
+        <label>Emergency Contact Hming (Name)</label>
+      </div>
+
+      <div class="input-group">
+        <input type="tel" id="emergencyContactNumber" required />
+        <label>Emergency Contact Phone Number</label>
       </div>
 
       <div class="input-group">
@@ -59,22 +69,56 @@
         <label>Permanent Address</label>
       </div>
 
-      <div class="input-group select-group">
-        <select id="awmChhan" required>
-          <option value="" disabled selected>Select Awm chhan</option>
-          <option value="Zirlai">Zirlai</option>
-          <option value="Hnathawk">Hnathawk</option>
-        </select>
-        <label>Awm chhan</label>
+      <div class="input-group">
+        <input type="date" id="puneSinceDate" required />
+        <label>Pune-a i awm ṭanna (Since when have you been in Pune)</label>
       </div>
 
       <div class="input-group select-group">
         <select id="tunaStatus" required>
-          <option value="" disabled selected>Select Tuna status</option>
-          <option value="Awm mek">Awm mek</option>
-          <option value="Awm tawh lo">Awm tawh lo</option>
+          <option value="" disabled selected>Select current status</option>
+          <option value="Awm mek(Present)">Awm mek(Present)</option>
+          <option value="Awm tawh lo(Left Pune)">Awm tawh lo(Left Pune)</option>
         </select>
         <label>Tuna Status</label>
+      </div>
+
+      <div class="input-group select-group">
+        <select id="awmChhan" required>
+          <option value="" disabled selected>Select purpose</option>
+          <option value="Zirlai">Zirlai (Studies)</option>
+          <option value="Hna">Hna (Employment)</option>
+          <option value="Chhungkua">Chhungkua (Family)</option>
+          <option value="Others">Others</option>
+        </select>
+        <label>Pune-a i lo awm chhan (Purpose of coming to Pune)</label>
+      </div>
+
+      <div class="input-group" id="otherReasonGroup" style="display: none;">
+        <input type="text" id="otherReason" />
+        <label>Others: enter custom purpose</label>
+      </div>
+
+      <div class="checkbox-panel">
+        <p class="section-label">PMCF program-a i chanvo chan theih tûr (Select items you can perform)</p>
+        <div class="checkbox-grid">
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Ṭantu (Bible Reading & Prayer)" /> <span>Ṭantu (Bible Reading & Prayer)</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Receptionist/Ushering" /> <span>Receptionist/Ushering</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Zai Hruai (Worship Lead)" /> <span>Zai Hruai (Worship Lead)</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Zai (Singing)" /> <span>Zai(Singing)</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Hla Hril" /> <span>Hla Hril</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Guitarist" /> <span>Guitarist</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Bassist" /> <span>Bassist</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Keyboardist" /> <span>Keyboardist</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Drummer" /> <span>Drummer</span></label>
+          <label class="check-option"><input type="checkbox" name="pmcfProgramRoles" value="Khuangpu" /> <span>Khuangpu</span></label>
+          <label class="check-option"><input type="checkbox" id="pmcfProgramRoleOtherToggle" name="pmcfProgramRoles" value="__other__" /> <span>Others</span></label>
+        </div>
+      </div>
+
+      <div class="input-group" id="pmcfProgramRoleOtherGroup" style="display: none;">
+        <input type="text" id="pmcfProgramRoleOther" />
+        <label>Others: enter PMCF program role</label>
       </div>
 
       <div class="input-group">

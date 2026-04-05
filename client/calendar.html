@@ -3,52 +3,258 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PMCF Calendar</title>
+  <title>Calendar | PMCF</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="admin/css/calendar.css">
   <style>
+    html,
+    body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    body {
+      background: linear-gradient(120deg, var(--bg-1), var(--bg-2));
+    }
+
+    body > * {
+      max-width: 100%;
+    }
+
+    .navbar,
+    .public-calendar-page,
+    .public-calendar-page > section,
+    .public-calendar-page > .panel {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .public-calendar-page {
+      width: min(100%, 1280px);
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      min-width: 0;
+    }
+
+    .public-calendar-controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 14px;
+    }
+
+    .public-calendar-controls .sidebar-section {
+      height: 100%;
+      min-width: 0;
+    }
+
+    .public-calendar-note {
+      display: grid;
+      align-content: center;
+    }
+
+    .public-calendar-page .panel {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .year-grid,
+    .month,
+    .weekdays,
+    .days,
+    .page-header,
+    .events-toolbar {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .month {
+      width: 100%;
+    }
+
+    .public-calendar-page .year-calendar,
+    .public-calendar-page .events-panel {
+      padding: 16px;
+    }
+
+    .events-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .events-table-wrap .sheet-table {
+      min-width: 520px;
+    }
+
     .day {
       cursor: default;
     }
+
     .sidebar-readonly {
       color: var(--muted);
       font-size: 13px;
       line-height: 1.45;
     }
+
+    @media (max-width: 900px) {
+      .navbar {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .public-calendar-page {
+        padding: 22px 14px 28px;
+      }
+
+      .public-calendar-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .events-table-wrap {
+        margin-right: -2px;
+      }
+
+      .public-calendar-page .year-calendar,
+      .public-calendar-page .events-panel {
+        padding: 14px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-header h2 {
+        font-size: 28px;
+      }
+
+      .sheet-table th,
+      .sheet-table td {
+        padding: 9px 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .public-calendar-page {
+        padding: 18px 10px 22px;
+      }
+
+      .navbar {
+        max-width: 100%;
+      }
+
+      .page-header h2 {
+        font-size: 24px;
+      }
+
+      .public-calendar-controls {
+        padding: 12px;
+      }
+
+      .public-calendar-page .year-calendar,
+      .public-calendar-page .events-panel {
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      .page-header {
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .page-header p {
+        font-size: 13px;
+      }
+
+      #termBadge {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+
+      .sidebar-section {
+        padding: 11px;
+        border-radius: 12px;
+      }
+
+      .events-toolbar input,
+      .sidebar select {
+        padding: 10px;
+      }
+
+      .month h4 {
+        font-size: 18px;
+      }
+
+      .empty,
+      .day {
+        min-height: 50px;
+      }
+
+      .day-number {
+        font-size: 13px;
+      }
+
+      .events-table-wrap .sheet-table {
+        min-width: 460px;
+      }
+
+      .public-calendar-page .year-calendar,
+      .public-calendar-page .events-panel,
+      .public-calendar-controls {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="admin-layout">
-    <aside class="sidebar">
-      <div class="brand">
-        <img src="assets/logo.png" alt="PMCF Logo">
-        <span>PMCF Calendar</span>
-      </div>
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/logo.png" alt="PMCF Logo">
+      <span>Pune Mizo Christian Fellowship</span>
+    </div>
 
-      <nav class="menu">
-        <a href="index.html" class="back-link">← Back to Home</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="memberlist.html">Member List</a>
+      <a href="aboutus.html">About Us</a>
+      <a href="hruaitute.html">Hruaitute</a>
+      <a href="activities.html">Activities</a>
+      <a class="active" href="calendar.html">Calendar</a>
+    </nav>
 
-        <div class="sidebar-section">
-          <h4>View Controls</h4>
-          <label>Current Term</label>
-          <div class="input-group">
-            <select id="termSelect"></select>
-          </div>
-        </div>
+    <div id="authArea"></div>
+  </header>
 
-        <div class="sidebar-section">
-          <h4>Mode</h4>
-          <p class="sidebar-readonly">Read-only calendar view. Events are managed in admin.</p>
-        </div>
-      </nav>
-    </aside>
-
-    <main class="main">
+  <main class="public-calendar-page">
       <section class="page-header">
         <div>
           <h2>📅 PMCF Financial Year</h2>
           <p>April to March term calendar (read-only)</p>
         </div>
         <button class="btn primary pill" id="termBadge">FY</button>
+      </section>
+
+      <section class="panel public-calendar-controls">
+        <div class="sidebar-section">
+          <h4>View Controls</h4>
+          <label for="termSelect">Current Term</label>
+          <div class="input-group">
+            <select id="termSelect"></select>
+          </div>
+        </div>
+
+        <div class="sidebar-section public-calendar-note">
+          <h4>Mode</h4>
+          <p class="sidebar-readonly">Read-only calendar view. Events are managed in admin.</p>
+        </div>
       </section>
 
       <section class="panel year-calendar">
@@ -60,21 +266,23 @@
         <div class="events-toolbar">
           <input id="eventSearchInput" type="search" placeholder="Search event, month or date...">
         </div>
-        <table class="sheet-table">
-          <thead>
-            <tr>
-              <th>Month</th>
-              <th>Date</th>
-              <th>Event</th>
-            </tr>
-          </thead>
-          <tbody id="eventTableBody"></tbody>
-        </table>
+        <div class="events-table-wrap">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Date</th>
+                <th>Event</th>
+              </tr>
+            </thead>
+            <tbody id="eventTableBody"></tbody>
+          </table>
+        </div>
       </section>
-    </main>
-  </div>
+  </main>
 
   <script src="js/calendar-readonly.js"></script>
   <script src="js/nav-toggle.js"></script>
+  <script src="js/index.js"></script>
 </body>
 </html>

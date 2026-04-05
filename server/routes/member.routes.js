@@ -1,8 +1,21 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const auth = require("../middleware/auth");
+const role = require("../middleware/role");
 const Member = require("../models/Member");
 
 const router = express.Router();
+
+function normalizeAwmChhan(value) {
+  const raw = String(value || "").trim();
+  const normalized = raw.toLowerCase();
+
+  if (["zirlai", "zirlai (studies)"].includes(normalized)) return "Zirlai";
+  if (["hna", "hna (employment)", "hnathawk", "hnathawk (employment)"].includes(normalized)) return "Hna";
+  if (["chhungkua", "chhungkua (family)"].includes(normalized)) return "Chhungkua";
+
+  return raw;
+}
 
 /* ================= GET FULL MEMBER DATA ================= */
 router.get("/profile", async (req, res) => {
@@ -24,6 +37,9 @@ router.get("/profile", async (req, res) => {
 router.put("/profile", async (req, res) => {
   try {
     const { email, ...updates } = req.body;
+    if (Object.prototype.hasOwnProperty.call(updates, "awmChhan")) {
+      updates.awmChhan = normalizeAwmChhan(updates.awmChhan);
+    }
 
     const member = await Member.findOneAndUpdate(
       { email },
@@ -57,6 +73,29 @@ router.put("/change-password", async (req, res) => {
 
     res.json({ msg: "Password changed successfully" });
   } catch (err) {
+    res.status(500).json({ msg: "Server error" });
+  }
+});
+
+/* ================= RESET PASSWORD (SUPERADMIN) ================= */
+router.put("/reset-password", auth, role("SuperAdmin"), async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ msg: "Email and new password are required" });
+    }
+
+    const member = await Member.findOne({ email });
+    if (!member) {
+      return res.status(404).json({ msg: "Member not found" });
+    }
+
+    member.password = await bcrypt.hash(password, 10);
+    await member.save();
+
+    res.json({ msg: "Password reset successfully" });
+  } catch (err) {
+    console.error("RESET PASSWORD ERROR:", err);
     res.status(500).json({ msg: "Server error" });
   }
 });

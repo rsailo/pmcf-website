@@ -29,11 +29,10 @@
       <a href="add-member.html">Add Member</a>
       <a href="inventory.html">Inventory</a>
       <a href="calendar.html">Calendar</a>
-      <a href="finance.html">Finance Tracer</a>
       <a href="documents.html">Documents</a>
       <a href="hruaitute.html">Hruaitute</a>
-      <a href="#">Settings</a>
     </nav>
+
     <div class="back-main">
       <a href="/" class="back-link">← Back to Main Page</a>
     </div>
@@ -42,6 +41,29 @@
 
   <!-- MAIN -->
   <main class="main">
+
+    <div class="topbar-actions dashboard-actions">
+      <div class="topbar-left-actions">
+        <span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">
+          Read-only mode
+        </span>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <span class="icon" aria-hidden="true"></span>
+          Menu
+        </button>
+      </div>
+
+      <div class="topbar-right-actions">
+        <div class="admin-user-chip" id="adminUserChip">
+          <div class="admin-user-avatar" id="adminUserAvatar">A</div>
+          <div class="admin-user-meta">
+            <strong id="adminUserName">Welcome, Admin PMCF</strong>
+            <span id="adminUserDesignation">Dashboard Access</span>
+          </div>
+        </div>
+        <button class="logout">Logout</button>
+      </div>
+    </div>
 
     <!-- DASHBOARD GRID -->
     <section class="dashboard-grid">
@@ -94,25 +116,7 @@
       </div>
 
       <!-- RIGHT -->
-      <div>
-          <div class="topbar-actions dashboard-actions">
-            <span class="topbar-readonly-inline" id="readOnlyHint" style="display:none;">
-              Read-only mode
-            </span>
-            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
-              <span class="icon" aria-hidden="true"></span>
-              Menu
-            </button>
-            <div class="admin-user-chip" id="adminUserChip">
-              <div class="admin-user-avatar" id="adminUserAvatar">A</div>
-              <div class="admin-user-meta">
-                <strong id="adminUserName">Welcome, Admin PMCF</strong>
-                <span id="adminUserDesignation">Dashboard Access</span>
-              </div>
-            </div>
-            <button class="logout">Logout</button>
-          </div>
-
+      <div class="dashboard-content">
         <!-- STATS -->
         <section class="stats">
           <div class="stat-card" data-count="12">
@@ -131,22 +135,40 @@
           </div>
         </section>
 
-        <!-- TABLE -->
-        <section class="panel">
-          <h3>Upcoming Activities (Current + Next Month)</h3>
+        <section class="quick-actions" data-permission="Inventory">
+          <div class="action-card">
+            <div class="action-copy">
+              <p class="panel-kicker">Inventory</p>
+              <h3>Add Category</h3>
+              <p>Create or review inventory categories from the inventory manager.</p>
+            </div>
+            <a class="action-btn" href="inventory.html#categorySummary">Open Category Box</a>
+          </div>
+        </section>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="recentActivitiesBody">
-              <!-- Dynamic rows will be inserted here -->
-            </tbody>
-          </table>
+        <!-- TABLE -->
+        <section class="panel activity-table-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Schedule</p>
+              <h3>Upcoming Activities</h3>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentActivitiesBody">
+                <!-- Dynamic rows will be inserted here -->
+              </tbody>
+            </table>
+          </div>
 
         </section>
 
@@ -184,45 +206,59 @@
       .replace(/'/g, '&#39;');
 
   // Read events from localStorage (same as calendar.html)
-  const eventsByTerm = JSON.parse(localStorage.getItem('pmcfEventsByTerm')) || {};
-  const currentTerm = localStorage.getItem('pmcfCurrentTerm') || Object.keys(eventsByTerm)[0];
+  let eventsByTerm = JSON.parse(localStorage.getItem('pmcfEventsByTerm')) || {};
+  let currentTerm = localStorage.getItem('pmcfCurrentTerm') || Object.keys(eventsByTerm)[0];
+  const dashboardToken = localStorage.getItem('token');
   const now = new Date();
-  const thisMonth = now.getMonth();
-  const thisYear = now.getFullYear();
-  const nextMonth = (thisMonth + 1) % 12;
-  const nextMonthYear = nextMonth === 0 ? thisYear + 1 : thisYear;
-  // Gather events for this and next month
-  const events = [];
-  if (eventsByTerm && eventsByTerm[currentTerm]) {
-    Object.entries(eventsByTerm[currentTerm]).forEach(([date, value]) => {
-      const title = extractEventName(value);
-      const d = new Date(date);
-      if (
-        (d.getFullYear() === thisYear && d.getMonth() === thisMonth) ||
-        (d.getFullYear() === nextMonthYear && d.getMonth() === nextMonth)
-      ) {
-        events.push({ title, date, status: 'Published' });
-      }
-    });
+
+  function dashboardAuthHeaders() {
+    const headers = {};
+    if (dashboardToken) headers.Authorization = `Bearer ${dashboardToken}`;
+    return headers;
   }
-  // Sort by date ascending
-  events.sort((a, b) => new Date(a.date) - new Date(b.date));
-  // Render
-  if (events.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="3" style="color:#64748b;text-align:center;">No upcoming activities for this or next month.</td>`;
-    tbody.appendChild(tr);
-  } else {
-    events.forEach(act => {
-      const tr = document.createElement("tr");
-      const safeTitle = escapeHtml(act.title);
-      tr.innerHTML = `
-        <td style="color:#2563eb;">${safeTitle}</td>
-        <td>${act.date}</td>
-        <td><span class="badge ${statusClass[act.status] || ''}">${act.status}</span></td>
-      `;
-      tbody.appendChild(tr);
+
+  function buildDashboardEventMap(events) {
+    const grouped = {};
+
+    events.forEach((event) => {
+      if (!event?.term || !event?.date) return;
+      if (!grouped[event.term]) grouped[event.term] = {};
+      grouped[event.term][event.date] = {
+        id: event._id || null,
+        eventName: event.eventName || '',
+        description: event.description || '',
+      };
     });
+
+    return grouped;
+  }
+
+  async function syncDashboardCalendarData() {
+    if (!dashboardToken) return;
+
+    try {
+      const res = await fetch('/api/calendar/events', {
+        headers: dashboardAuthHeaders(),
+      });
+      if (!res.ok) throw new Error(`Calendar API ${res.status}`);
+
+      const events = await res.json();
+      if (!Array.isArray(events)) return;
+
+      const groupedEvents = buildDashboardEventMap(events);
+      const serverTerms = Object.keys(groupedEvents).sort((a, b) => a.localeCompare(b));
+
+      if (serverTerms.length) {
+        eventsByTerm = groupedEvents;
+        const storedTerm = localStorage.getItem('pmcfCurrentTerm') || '';
+        currentTerm = serverTerms.includes(storedTerm) ? storedTerm : serverTerms[0];
+        localStorage.setItem('pmcfTerms', JSON.stringify(serverTerms));
+        localStorage.setItem('pmcfEventsByTerm', JSON.stringify(eventsByTerm));
+        localStorage.setItem('pmcfCurrentTerm', currentTerm);
+      }
+    } catch (error) {
+      console.error('Dashboard calendar sync failed', error);
+    }
   }
 
   // --- Two Calendar Widgets ---
@@ -238,9 +274,61 @@
   const calendarFocusWeekday = document.getElementById('calendarFocusWeekday');
   const calendarFocusDay = document.getElementById('calendarFocusDay');
   const calendarFocusEvent = document.getElementById('calendarFocusEvent');
-  let dashboardMonthOffset = 0;
+  let dashboardMonthOffsetBig = 0;
+  let dashboardMonthOffsetSmall = 1;
 
-  // --- Dashboard Calendar: Show event dots and names from localStorage ---
+  function getDisplayedMonthKeys() {
+    return [dashboardMonthOffsetBig, dashboardMonthOffsetSmall]
+      .map((offset) => {
+        const displayDate = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        return `${displayDate.getFullYear()}-${displayDate.getMonth()}`;
+      })
+      .filter((value, index, arr) => arr.indexOf(value) === index);
+  }
+
+  function renderUpcomingActivities() {
+    tbody.innerHTML = '';
+    const visibleMonthKeys = new Set(getDisplayedMonthKeys());
+    const visibleEvents = [];
+
+    if (eventsByTerm && eventsByTerm[currentTerm]) {
+      Object.entries(eventsByTerm[currentTerm]).forEach(([date, value]) => {
+        const title = extractEventName(value);
+        const eventDate = new Date(`${date}T00:00:00`);
+        if (Number.isNaN(eventDate.getTime())) return;
+
+        const monthKey = `${eventDate.getFullYear()}-${eventDate.getMonth()}`;
+        if (!visibleMonthKeys.has(monthKey)) return;
+
+        visibleEvents.push({
+          title,
+          date,
+          status: 'Published'
+        });
+      });
+    }
+
+    visibleEvents.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    if (visibleEvents.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="3" style="color:#64748b;text-align:center;">No upcoming activities for the displayed calendar months.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    visibleEvents.forEach((act) => {
+      const tr = document.createElement('tr');
+      const safeTitle = escapeHtml(act.title);
+      tr.innerHTML = `
+        <td style="color:#2563eb;">${safeTitle}</td>
+        <td>${act.date}</td>
+        <td><span class="badge ${statusClass[act.status] || ''}">${act.status}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
   function renderCalendarWidget(grid, titleEl, monthOffset = 0, small = false) {
     // Read events from localStorage (same as above)
     const eventsByTerm = JSON.parse(localStorage.getItem('pmcfEventsByTerm')) || {};
@@ -255,16 +343,19 @@
     const showMonth = showDate.getMonth();
     const monthName = showDate.toLocaleString('default', { month: 'long' });
     if (titleEl) titleEl.textContent = small ? `${monthName}, ${showYear}` : monthName;
-    if (!small && calendarYearLabel) calendarYearLabel.textContent = showYear;
 
-    // First day of week (0=Sun)
-    const firstDay = new Date(showYear, showMonth, 1).getDay();
-    // Days in month
-    const daysInMonth = new Date(showYear, showMonth + 1, 0).getDate();
+    // Keep the dashboard calendar as a true 7-column month grid.
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(7, 1fr)';
+    grid.style.justifyItems = 'stretch';
+    grid.style.alignItems = 'stretch';
 
     let html = '';
+    // Insert empty cells to align first day
+    const firstDay = new Date(showYear, showMonth, 1).getDay();
     for (let i = 0; i < firstDay; i++) html += '<span class="cell empty"></span>';
 
+    const daysInMonth = new Date(showYear, showMonth + 1, 0).getDate();
     const todayIso = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${showYear}-${String(showMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -275,12 +366,11 @@
       if (eventName) classes.push('has-event');
       if (isToday) classes.push('today');
       if (isSunday) classes.push('sunday');
-      html += `
-        <span class="${classes.join(' ')}" data-date="${dateStr}">
-          <span class="day-num">${d}</span>
-          ${eventName ? '<span class="event-dot"></span>' : ''}
-        </span>
-      `;
+      html += `<span class="${classes.join(' ')}" data-date="${dateStr}" ${eventName ? `title="${escapeHtml(eventName)}"` : ''}>
+        <span class="day-num">${d}</span>
+        ${eventName ? `<span class="event-dot" title="${eventName}"></span>` : ''}
+        ${eventName ? `<span class="event-tooltip">${eventName}</span>` : ''}
+      </span>`;
     }
     grid.innerHTML = html;
     if (!small) {
@@ -311,39 +401,51 @@
     }
     if (calendarFocusDay) calendarFocusDay.textContent = d.getDate();
     if (calendarFocusEvent) {
-      calendarFocusEvent.textContent = eventName || 'No event';
+      const eventText = extractEventName(eventName);
+      calendarFocusEvent.textContent = eventText || 'No event';
     }
   };
 
   function renderDashboardWidgets() {
-    renderCalendarWidget(calendarGrid, calendarTitle, dashboardMonthOffset, false);
-    renderCalendarWidget(calendarGridSmall, calendarTitleSmall, dashboardMonthOffset + 1, true);
-    const offsetDate = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffset, 1);
-    if (calendarTitle) calendarTitle.textContent = `${offsetDate.toLocaleString('default', { month: 'long' })}`;
-    if (calendarYearLabel) calendarYearLabel.textContent = offsetDate.getFullYear();
-    const nextDate = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffset + 1, 1);
-    if (calendarTitleSmall) calendarTitleSmall.textContent = `${nextDate.toLocaleString('default', { month: 'long' })}, ${nextDate.getFullYear()}`;
+    renderCalendarWidget(calendarGrid, calendarTitle, dashboardMonthOffsetBig, false);
+    renderCalendarWidget(calendarGridSmall, calendarTitleSmall, dashboardMonthOffsetSmall, true);
+    renderUpcomingActivities();
+    const offsetDateBig = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffsetBig, 1);
+    if (calendarTitle) calendarTitle.textContent = `${offsetDateBig.toLocaleString('default', { month: 'long' })}`;
+    if (calendarYearLabel) calendarYearLabel.textContent = offsetDateBig.getFullYear();
+    const offsetDateSmall = new Date(now.getFullYear(), now.getMonth() + dashboardMonthOffsetSmall, 1);
+    if (calendarTitleSmall) calendarTitleSmall.textContent = `${offsetDateSmall.toLocaleString('default', { month: 'long' })}, ${offsetDateSmall.getFullYear()}`;
   }
-
-  const changeMonth = (delta) => {
-    dashboardMonthOffset += delta;
-    renderDashboardWidgets();
-  };
 
   if (calendarPrevBtn) {
-    calendarPrevBtn.addEventListener('click', () => changeMonth(-1));
+    calendarPrevBtn.addEventListener('click', () => {
+      dashboardMonthOffsetBig--;
+      renderDashboardWidgets();
+    });
   }
   if (calendarNextBtn) {
-    calendarNextBtn.addEventListener('click', () => changeMonth(1));
+    calendarNextBtn.addEventListener('click', () => {
+      dashboardMonthOffsetBig++;
+      renderDashboardWidgets();
+    });
   }
   if (calendarPrevBtnSmall) {
-    calendarPrevBtnSmall.addEventListener('click', () => changeMonth(-1));
+    calendarPrevBtnSmall.addEventListener('click', () => {
+      dashboardMonthOffsetSmall--;
+      renderDashboardWidgets();
+    });
   }
   if (calendarNextBtnSmall) {
-    calendarNextBtnSmall.addEventListener('click', () => changeMonth(1));
+    calendarNextBtnSmall.addEventListener('click', () => {
+      dashboardMonthOffsetSmall++;
+      renderDashboardWidgets();
+    });
   }
 
-  renderDashboardWidgets();
+  (async () => {
+    await syncDashboardCalendarData();
+    renderDashboardWidgets();
+  })();
 </script>
 
 </body>

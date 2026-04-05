@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const multer = require("multer");
 
 const connectDB = require("./config/db");
 const cloudinary = require('./config/cloudinary');
@@ -51,6 +52,24 @@ app.use(express.static(path.join(__dirname, "../client")));
 // default page → index.html
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../client/index.html"));
+});
+
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ msg: "Uploaded file is too large. Maximum size is 10MB." });
+    }
+    return res.status(400).json({ msg: err.message || "Upload failed." });
+  }
+
+  if (err) {
+    if (String(err.message || "").includes("Only images allowed")) {
+      return res.status(400).json({ msg: "Only image files are allowed." });
+    }
+    return res.status(500).json({ msg: err.message || "Server error" });
+  }
+
+  next();
 });
 
 /* ================= SERVER ================= */

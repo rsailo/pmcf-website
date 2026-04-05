@@ -2,13 +2,14 @@ const token = localStorage.getItem("token");
 const userTable = document.getElementById("userTable");
 const logoutBtn = document.querySelector(".logout");
 const nameInput = document.getElementById("name");
-const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const designationTextInput = document.getElementById("designationText");
+const hruaituteGroupInput = document.getElementById("hruaituteGroup");
 const phoneInput = document.getElementById("phone");
 const accessDropdown = document.getElementById("accessDropdown");
 const accessPanel = document.getElementById("accessPanel");
 const photoInput = document.getElementById("photo");
+const photoFileName = document.getElementById("photoFileName");
 const createBtn = document.querySelector(".primary-btn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
 const termRequiredMsg = document.getElementById("termRequiredMsg");
@@ -29,11 +30,18 @@ const ACCESS_OPTIONS = [
   "Read Only"
 ];
 const ACCESS_OPTIONS_UI = ACCESS_OPTIONS.filter((item) => item !== "Admin Dashboard");
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 
 function authHeaders(json = false) {
   const headers = { Authorization: `Bearer ${token}` };
   if (json) headers["Content-Type"] = "application/json";
   return headers;
+}
+
+function updatePhotoFileName() {
+  if (!photoFileName) return;
+  const fileName = photoInput?.files?.[0]?.name;
+  photoFileName.textContent = fileName || "No file selected";
 }
 
 function accessCheckboxesMarkup(selected = []) {
@@ -110,11 +118,12 @@ function resetFormState() {
   if (createBtn) createBtn.textContent = "Create User";
   if (cancelEditBtn) cancelEditBtn.style.display = "none";
   if (nameInput) nameInput.value = "";
-  if (emailInput) emailInput.value = "";
   if (passwordInput) passwordInput.value = "";
   if (phoneInput) phoneInput.value = "";
   if (designationTextInput) designationTextInput.value = "";
+  if (hruaituteGroupInput) hruaituteGroupInput.value = "";
   if (photoInput) photoInput.value = "";
+  updatePhotoFileName();
   resetAccessSelections();
 }
 
@@ -122,9 +131,9 @@ function enterEditMode(user) {
   if (!user) return;
   editingUserId = user._id;
   if (nameInput) nameInput.value = user.name || "";
-  if (emailInput) emailInput.value = user.email || "";
   if (phoneInput) phoneInput.value = user.phone || "";
   if (designationTextInput) designationTextInput.value = user.designation || "";
+  if (hruaituteGroupInput) hruaituteGroupInput.value = user.hruaituteGroup || "";
   if (passwordInput) passwordInput.value = "";
   setAccessSelections(user.permissions || []);
   if (createBtn) createBtn.textContent = "Save Changes";
@@ -141,7 +150,7 @@ function renderUsers(users) {
   usersCache.clear();
   if (!users.length) {
     userTable.innerHTML =
-      '<tr><td colspan="8" style="text-align:center;color:#64748b;">No users created yet for this term.</td></tr>';
+      '<tr><td colspan="7" style="text-align:center;color:#64748b;">No users created yet for this term.</td></tr>';
     return;
   }
   users.forEach((user) => usersCache.set(user._id, user));
@@ -160,10 +169,10 @@ function renderUsers(users) {
         <td>${u.phone || "-"}</td>
         <td>
           <div>${u.designation || "-"}</div>
+          <small class="subtext">${u.hruaituteGroup || ""}</small>
           <small class="subtext">${(Array.isArray(u.permissions) && u.permissions.length) ? u.permissions.filter((p) => p !== "Admin Dashboard").join(", ") : "No access assigned"}</small>
         </td>
         <td>${u.term ? `${u.term}-${Number.parseInt(u.term, 10) + 1}` : "-"}</td>
-        <td>${u.email || "-"}</td>
         <td>
           <button class="table-btn-edit" data-action="edit" data-id="${u._id}">Edit</button>
           <button class="table-btn-danger" data-action="delete" data-id="${u._id}">Delete</button>
@@ -198,10 +207,10 @@ async function loadUsers() {
 async function createUser() {
   try {
     const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
+    const phone = phoneInput.value.trim();
     const password = passwordInput.value;
     const designation = designationTextInput.value.trim();
-    const phone = phoneInput.value.trim();
+    const hruaituteGroup = hruaituteGroupInput.value.trim();
     const permissions = getSelectedAccess();
     const photoFile = photoInput.files[0];
     const isCreating = !editingUserId;
@@ -211,12 +220,17 @@ async function createUser() {
       return;
     }
 
-    if (!name || !email || !designation || !phone || !permissions.length) {
-      alert("Name, email, designation, phone, and at least one access area are required");
+    if (!name || !designation || !phone || !permissions.length) {
+      alert("Name, designation, phone, and at least one access area are required");
       return;
     }
     if (isCreating && !password) {
       alert("Password is required when creating a user");
+      return;
+    }
+
+    if (photoFile && photoFile.size > MAX_PHOTO_SIZE) {
+      alert("Profile photo is too large. Maximum size is 10MB.");
       return;
     }
 
@@ -228,9 +242,9 @@ async function createUser() {
     if (isCreating) {
       const formData = new FormData();
       formData.append("name", name);
-      formData.append("email", email);
       formData.append("password", password);
       formData.append("designation", designation);
+      formData.append("hruaituteGroup", hruaituteGroup);
       formData.append("phone", phone);
       formData.append("permissions", JSON.stringify(permissions));
       formData.append("term", currentTerm);
@@ -251,8 +265,8 @@ async function createUser() {
     } else {
       const payload = {
         name,
-        email,
         designation,
+        hruaituteGroup,
         phone,
         permissions: JSON.stringify(permissions),
         term: currentTerm,
@@ -323,7 +337,7 @@ function bindTableActions() {
 }
 
 function setCreateFormEnabled(enabled) {
-  [nameInput, emailInput, passwordInput, phoneInput, designationTextInput, photoInput, createBtn].forEach((el) => {
+  [nameInput, passwordInput, phoneInput, designationTextInput, hruaituteGroupInput, photoInput, createBtn].forEach((el) => {
     if (!el) return;
     el.disabled = !enabled;
   });
@@ -344,6 +358,7 @@ function setCreateFormEnabled(enabled) {
 document.addEventListener("DOMContentLoaded", async () => {
   renderAccessCheckboxes();
   resetFormState();
+  photoInput?.addEventListener("change", updatePhotoFileName);
   const toggleButton = accessDropdown?.querySelector(".access-toggle");
   if (toggleButton) {
     toggleButton.addEventListener("click", (event) => {
